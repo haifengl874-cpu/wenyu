@@ -3,7 +3,7 @@ import re
 import sys
 
 
-skill = Path(__file__).resolve().parents[1] / "skills" / "wenyu-bazi" / "SKILL.md"
+skill = Path(__file__).resolve().parents[1] / "skills" / "wenyu-ip" / "SKILL.md"
 text = skill.read_text(encoding="utf-8")
 
 errors = []
@@ -14,8 +14,8 @@ if not match:
     errors.append("SKILL.md frontmatter is malformed")
 else:
     frontmatter = match.group(1)
-    if not re.search(r"^name:\s*wenyu-bazi\s*$", frontmatter, re.M):
-        errors.append("frontmatter name must be wenyu-bazi")
+    if not re.search(r"^name:\s*wenyu-ip\s*$", frontmatter, re.M):
+        errors.append("frontmatter name must be wenyu-ip")
     if not re.search(r"^description:\s*.+$", frontmatter, re.M):
         errors.append("frontmatter description is required")
 

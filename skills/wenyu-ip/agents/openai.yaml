@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wenyu｜IP 天赋觉醒"
+  short_description: "把专业经验翻译成更像你、可持续的个人 IP 路径"
+  default_prompt: "使用 $wenyu-ip，为我生成一份 IP 天赋觉醒报告：先完成排盘预检，再分析心智模型、表达原型、信任路径、内容形式、产品连接和 30/90 天行动实验；默认保护隐私，并将现实经历与命盘推导分层。"
