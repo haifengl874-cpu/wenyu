@@ -15,7 +15,7 @@ description: Wenyu｜IP 天赋觉醒：使用确定性八字排盘、先天结�
 
 `awakening-report` 中的天赋优先项按结构证据清晰度排序，不得把置信度写成能力高低；五种阶段必须并行评分，输出主阶段、辅阶段、分差、过渡状态、依据、推翻条件和决策方式，不得按固定先后顺序命中后停止。不得用第三层的内容定位、产品连接或商业转化概括整个 Skill。用户只要求了解自己或辅助决策时，可以隐藏第三层正文，不强行展开IP应用。
 
-按阶段工作，不要一次倾倒全部结果。新案例完整读取 [references/entry-and-continuation.md](references/entry-and-continuation.md)，先让用户选择想解决的问题，再使用确定性排盘脚本取得结构数据。生成任何正式报告前完整读取 [references/report-depth-contract.md](references/report-depth-contract.md)；“快速”只表示交互简单和语言通俗，不等于短报告。每完成一轮报告，按入口文件给出2–4个相关下一步，允许用户直接回复数字。快速模式采用条件式排盘确认，专业模式采用强制排盘确认；两种模式使用同一套排盘与分析算法，只改变交互深度和表达方式。
+按阶段工作，不要一次倾倒全部结果。新案例完整读取 [references/entry-and-continuation.md](references/entry-and-continuation.md)，先让用户选择想解决的问题，再使用确定性排盘脚本取得结构数据。生成任何正式报告前完整读取 [references/report-depth-contract.md](references/report-depth-contract.md) 与 [references/narrative-style.md](references/narrative-style.md)；“快速”只表示交互简单和语言通俗，不等于短报告。面向用户默认采用温润半古文白话：先接住同一配置曾创造的价值，再讲过度使用的代价、清晰主断和成熟动作；不得用冷诊断或软回避代替分析。每完成一轮报告，按入口文件给出2–4个相关下一步，允许用户直接回复数字。快速模式采用条件式排盘确认，专业模式采用强制排盘确认；两种模式使用同一套排盘与分析算法，只改变交互深度和表达方式。
 
 ## 选择分析入口
 
@@ -84,7 +84,7 @@ Windows 运行 `scripts/run.ps1`，macOS/Linux 运行 `scripts/run.sh`。脚本�
 - `awakening-report`：默认产品总入口；必须传 `--reference-year`。完整读取 [references/awakening-decision-framework.md](references/awakening-decision-framework.md) 与 [references/report-depth-contract.md](references/report-depth-contract.md)。程序一次性输出天赋模型、心智底盘、当前大运与流年阶段、决策优先级和个人IP应用，导出默认脱敏。探索、积累、突破、兑现、调整五类必须全部评分，并同时返回主阶段、辅阶段、分差、过渡状态、现实验证、推翻条件和风险边界；未校准与过渡状态必须限制置信度。面向用户必须优先交付 `awakeningReport.fullReport`，不得用 `agentBrief` 或几段摘要替代。用户只要求自我认知或决策辅助时，可以隐藏第三层IP应用，但前两层仍须满足完整报告深度。
 - `mind-profile`：用户要求性格心智详批、个人操作手册、长报告、Workboard任务或跨智能体档案时使用；输出脱敏的结构化心智档案、完整报告、智能体简报和行动计划。完整报告必须包含结构证据链、跨维度行为循环、七类人生场景与90天落地计划，不得把七个性格标签顺序拼接冒充深度报告。默认直接给出详细参考判断，不要求用户先回答全部校准题；用户只需纠正明显不符合项，收到纠错后使用 `--mind-feedback` 重算。用户正文默认采用连续论述，把“主断—命盘依据—现实表现—成熟动作”写成自然段。
 - `ip-profile`：仅作为个人IP应用子模块使用。用户只要求表达方式、信任机制、内容形式、产品连接或IP行动实验时，先完整读取 [references/ip-profile-workflow.md](references/ip-profile-workflow.md)。输出六类表达原型中的主型与辅型、信任路径、表达风险、现实准备度和30/90天实验。不得用它替代 `awakening-report` 的天赋、心智与阶段判断；没有现实问卷时未知项保持未知，不得从命盘猜专业能力和市场结果。
-- `deep-module`：IP报告后的七类深入分析统一使用，不得根据聊天上下文自由续写。必须传 `--module personality|intimacy|love-pattern|health|workplace|entrepreneurship|wealth-decisions`。基础版只读取已确认命盘生成的心智结构和指定年份所在大运，不读取职业学历、收入资产、产品公司、婚恋健康经历或此前对话事实；输出中的 `basis.mode` 必须为 `chart-only`。用户主动补充的现实资料只能进入另行标注的校准层，不能回写成命盘结论。
+- `deep-module`：IP报告后的七类深入分析统一使用，不得根据聊天上下文自由续写。必须传 `--module personality|intimacy|love-pattern|health|workplace|entrepreneurship|wealth-decisions`。基础版只读取已确认命盘生成的心智结构和指定年份所在大运，不读取职业学历、收入资产、产品公司、婚恋健康经历或此前对话事实；输出中的 `basis.mode` 必须为 `chart-only`。用户主动补充的现实资料只能进入另行标注的校准层，不能回写成命盘结论。健康模块还必须完整读取 [references/user-action-guidance.md](references/user-action-guidance.md)，按传统对应、本盘排序、现实信号、岁运变化和医学边界输出身体巡视地图；不得只写泛化压力管理。
 - `flow --year 2026`：用户指定年份后，输出该年及所在大运的完整分析。
 - `money-check`：给出任何具体收入、利润或资产金额前必须单独运行；它不需要出生参数，只检查现实基线是否足够。
 - `rules`：按 `--rule-ids` 或 `--rule-module` 查询经典原则转述与工程裁决规则；不需要出生参数。
@@ -163,7 +163,7 @@ Windows 运行 `scripts/run.ps1`，macOS/Linux 运行 `scripts/run.sh`。脚本�
 3. 快速模式严格读取预检结果。`needsConfirmation=false` 时只展示简洁四柱摘要并自动继续；为 `true` 时展示 `reasons` 与候选差异并等待用户确认，不得静默选盘。出生时间是约数必须传 `--birth-accuracy approximate`，不能假装精确。
 4. 排盘通过后把“前事验证”表述为可选的准确度校准。快速模式给出2–3个通俗、高辨识候选并允许用户跳过；专业模式给出3–6个候选。案例已污染时改用留出年份盲测，不得冒充纯净验证。
 5. 收到反馈后，必须用 `--feedback` 重新运行对应报告，不得只在语言上声称已经校准。用户跳过验证时正常完成所选入口，但必须标注“未完成前事校准，具体事件排序置信度较低”。吻合低时先复核排盘口径，不要强行圆断。
-6. 按入口路由运行 `awakening-report`、`mind-profile`、`deep-module`、`flow`、`overview` 或合婚程序。生成正式报告前读取深度契约并按对应档位交付；快速模式只压缩术语和证据展示，不得删减核心论述层次。无论入口为何，底层结构裁决保持一致。
+6. 按入口路由运行 `awakening-report`、`mind-profile`、`deep-module`、`flow`、`overview` 或合婚程序。生成正式报告前读取深度契约与温润叙事契约并按对应档位交付；快速模式只压缩术语和证据展示，不得删减核心论述层次。可以为温度、连贯和用户理解成本重写程序 `fullReport` 的连接与段落，但不得改变结构结论、证据、主次、边界或必需章节。无论入口为何，底层结构裁决保持一致。
 7. 分析原局时读取完整 `structure`；涉及财富时读取 `wealthStructure`；涉及现实行动时读取 `practicalGuidance`。每步大运必须读取 `structuralState`、`hiddenDynamics` 与 `wealthState`，流年不得脱离大运。
 8. 用户要求了解自己时完整读取 [references/mental-model-workflow.md](references/mental-model-workflow.md)；要求个人IP时完整读取 [references/ip-profile-workflow.md](references/ip-profile-workflow.md)；要求合婚时完整读取 [references/marriage-compatibility.md](references/marriage-compatibility.md)。现实信息只进入校准层，不得改写命盘。
 9. 每轮报告结束后，按 [references/entry-and-continuation.md](references/entry-and-continuation.md) 推荐2–4个相关下一步，允许回复数字或结束。复用当前已确认命盘，不重复索取资料。

@@ -8,6 +8,8 @@ text = skill.read_text(encoding="utf-8")
 skill_dir = skill.parent
 entry_guide = skill_dir / "references" / "entry-and-continuation.md"
 depth_guide = skill_dir / "references" / "report-depth-contract.md"
+narrative_guide = skill_dir / "references" / "narrative-style.md"
+action_guide = skill_dir / "references" / "user-action-guidance.md"
 agent_config = skill_dir / "agents" / "openai.yaml"
 
 errors = []
@@ -54,6 +56,24 @@ else:
     for requirement in ["3500–7500", "七维天赋全景", "agentBrief", "快速"]:
         if requirement not in depth_text:
             errors.append(f"report depth contract is missing: {requirement}")
+
+if "references/narrative-style.md" not in text:
+    errors.append("SKILL.md must require the narrative style contract")
+if not narrative_guide.exists():
+    errors.append("narrative-style.md is required")
+else:
+    narrative_text = narrative_guide.read_text(encoding="utf-8")
+    for requirement in ["温润半古文白话", "温柔不是回避问题", "冷诊断", "软回避"]:
+        if requirement not in narrative_text:
+            errors.append(f"narrative style contract is missing: {requirement}")
+
+if not action_guide.exists():
+    errors.append("user-action-guidance.md is required")
+else:
+    action_text = action_guide.read_text(encoding="utf-8")
+    for requirement in ["本盘排序", "身体部位关注排序", "命盘提供身体巡视地图", "医学负责确认实际问题"]:
+        if requirement not in action_text:
+            errors.append(f"health action guide is missing: {requirement}")
 
 if not agent_config.exists():
     errors.append("agents/openai.yaml is required")
