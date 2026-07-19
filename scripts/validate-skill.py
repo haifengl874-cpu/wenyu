@@ -5,6 +5,9 @@ import sys
 
 skill = Path(__file__).resolve().parents[1] / "skills" / "wenyu-ip" / "SKILL.md"
 text = skill.read_text(encoding="utf-8")
+skill_dir = skill.parent
+entry_guide = skill_dir / "references" / "entry-and-continuation.md"
+agent_config = skill_dir / "agents" / "openai.yaml"
 
 errors = []
 if not text.startswith("---\n"):
@@ -18,6 +21,36 @@ else:
         errors.append("frontmatter name must be wenyu-ip")
     if not re.search(r"^description:\s*.+$", frontmatter, re.M):
         errors.append("frontmatter description is required")
+
+if not entry_guide.exists():
+    errors.append("entry-and-continuation.md is required")
+else:
+    entry_text = entry_guide.read_text(encoding="utf-8")
+    required_entries = [
+        "IP天赋觉醒",
+        "了解自己",
+        "事业与创业",
+        "感情与关系",
+        "当前阶段与运势",
+        "专业命盘",
+    ]
+    for entry in required_entries:
+        if entry not in entry_text:
+            errors.append(f"entry guide is missing: {entry}")
+    if "直接回复数字" not in entry_text:
+        errors.append("entry guide must support numeric continuation")
+
+if "references/entry-and-continuation.md" not in text:
+    errors.append("SKILL.md must route new cases through the entry guide")
+if "每轮报告结束后" not in text:
+    errors.append("SKILL.md must require continuation choices after each report")
+
+if not agent_config.exists():
+    errors.append("agents/openai.yaml is required")
+else:
+    agent_text = agent_config.read_text(encoding="utf-8")
+    if "先让我选择这次最想了解的方向" not in agent_text:
+        errors.append("default prompt must start from user goal selection")
 
 if errors:
     for error in errors:
