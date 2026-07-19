@@ -4,6 +4,7 @@ import {
   analyzeMarriageCompatibility,
   analyzeMarriageTiming,
   assessMoneyBaseline,
+  buildAwakeningProfileBundle,
   buildPastValidation,
   buildMentalProfileBundle,
   buildIpProfileBundle,
@@ -45,7 +46,7 @@ import type {
   ZiHourRule,
 } from "../lib/bazi";
 
-type Mode = "preflight" | "chart" | "validation" | "blind-validation" | "marriage-relations" | "marriage-timing" | "overview" | "mind-profile" | "ip-profile" | "deep-module" | "flow" | "money-check" | "rules" | "benchmark-check" | "benchmark-calibrate";
+type Mode = "preflight" | "chart" | "validation" | "blind-validation" | "marriage-relations" | "marriage-timing" | "overview" | "awakening-report" | "mind-profile" | "ip-profile" | "deep-module" | "flow" | "money-check" | "rules" | "benchmark-check" | "benchmark-calibrate";
 
 function argsMap() {
   const values = process.argv.slice(2);
@@ -332,6 +333,19 @@ function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-chec
       disclaimer: analysis.disclaimer,
     };
   }
+  if (mode === "awakening-report") {
+    if (referenceYear === undefined) throw new Error("--reference-year is required for awakening-report");
+    return {
+      mode,
+      awakeningReport: buildAwakeningProfileBundle(
+        { ...analysis, mentalModel },
+        referenceYear,
+        parseIpRealityInput(args.get("ip-input")),
+        args.get("subject-id") ?? "anonymous-subject",
+      ),
+      disclaimer: analysis.disclaimer,
+    };
+  }
   if (mode === "mind-profile") {
     return {
       mode,
@@ -397,7 +411,7 @@ function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-chec
 
 try {
   const args = argsMap();
-  const mode = assertOneOf(args.get("mode") ?? "chart", ["preflight", "chart", "validation", "blind-validation", "marriage-relations", "marriage-timing", "overview", "mind-profile", "ip-profile", "deep-module", "flow", "money-check", "rules", "benchmark-check", "benchmark-calibrate"] as const, "--mode") as Mode;
+  const mode = assertOneOf(args.get("mode") ?? "chart", ["preflight", "chart", "validation", "blind-validation", "marriage-relations", "marriage-timing", "overview", "awakening-report", "mind-profile", "ip-profile", "deep-module", "flow", "money-check", "rules", "benchmark-check", "benchmark-calibrate"] as const, "--mode") as Mode;
   const output = mode === "money-check"
     ? runMoneyCheck(args)
     : mode === "rules"

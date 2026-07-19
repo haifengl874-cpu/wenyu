@@ -31,6 +31,15 @@ export type {
   IpRealityInput,
   RealityLevel,
 } from "./ip-profile";
+export { buildAwakeningProfileBundle, buildTalentProfile } from "./awakening-profile";
+export type {
+  AwakeningPhase,
+  AwakeningProfile,
+  AwakeningProfileBundle,
+  TalentProfile,
+  TalentSignal,
+  TimingDecisionState,
+} from "./awakening-profile";
 export { buildDeepModuleReport } from "./deep-module-report";
 export type { DeepModuleId, DeepModuleReportBundle } from "./deep-module-report";
 export { buildPlainFlowNarrative } from "./plain-language";

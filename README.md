@@ -37,6 +37,8 @@ Wenyu 不承诺预测粉丝数、制造爆款或替代现实决策。它提供�
 - 当前大运阶段与行动节奏；
 - 30 天与 90 天自我验证计划。
 
+默认的 `awakening-report` 会在一次调用中完成三层整合，并把当前阶段明确归入探索、积累、突破、兑现或调整。阶段不是吉凶标签，而是用来决定这一时期更适合试错、筑底、集中资源、回收成果还是降低风险。
+
 ### 七个可继续深入的模块
 
 - 性格与心智；
@@ -114,6 +116,22 @@ bash ./scripts/install-skill.sh
 
 ```text
 使用 $wenyu-ip，为我生成一份 IP 天赋觉醒报告。
+```
+
+命令行总控报告：
+
+```bash
+npm run bazi -- \
+  --mode awakening-report \
+  --audience beginner \
+  --birth-accuracy exact \
+  --birth 2000-01-01T12:00 \
+  --gender male \
+  --timezone Asia/Shanghai \
+  --longitude 120 \
+  --location 示例城市 \
+  --reference-year 2026 \
+  --subject-id anonymous-case
 ```
 
 也可以运行虚构数据示例：
