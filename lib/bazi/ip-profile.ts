@@ -520,11 +520,11 @@ export function buildIpProfile(model: MentalModel, reality: IpRealityInput = {})
   const main = mainFormat(primary.id, reality);
   return {
     schemaVersion: "1.1.0",
-    principle: "命盘只用于提出稳定的表达与决策倾向；专业能力、用户需求和商业结果必须由现实证据校准。系统评估的是IP发展方式与当前准备度，不判定一个人“配不配做IP”。",
+    principle: "个人IP应用必须建立在先天天赋、心智模型与当前阶段分析之后；本模块只讨论这些结构如何影响IP发展方式，不用内容和产品建议取代自我认知。专业能力、用户需求和商业结果必须由现实证据校准。",
     productPositioning: {
-      audience: "已经有专业经验、案例或方法沉淀，准备从线下能力走向线上表达的专家型个人IP。",
-      promise: "帮助用户看清自己的信任机制、内容方式和产品路径，把经验翻译成可被市场理解的线上资产。",
-      approach: "以命理结构提出先天心智假设，以现实作品和用户反馈校准，最后给出可执行的内容与产品实验。",
+      audience: "希望看清自身天赋、心智模式与人生阶段，并据此发展个人IP的用户，尤其是已有经验和方法沉淀的专家型个人。",
+      promise: "先帮助用户看清自己，再说明这些天赋与心智特征如何影响个人IP的发展方式。",
+      approach: "以确定性命盘提出先天心智假设，以大运流年识别阶段气候，以现实反馈校准判断；内容与产品只作为后续应用实验。",
     },
     archetypes,
     primaryArchetype: primary,
@@ -585,11 +585,11 @@ export function buildIpReport(profile: IpProfile) {
     ? `尚未取得的现实维度是${unknownReadiness.map((item) => item.name).join("、")}，保持未知即可，不影响先执行方案。`
     : "";
   return [
-    "# 专家型个人IP心智与发展方式报告",
+    "# IP天赋觉醒·个人IP应用报告",
     "",
-    `> 本报告面向${profile.productPositioning.audience}它不判断你“有没有做IP的命”，而是帮助你看清：经验怎样被用户理解，信任怎样形成，内容怎样沉淀成产品。`,
+    `> 本报告面向${profile.productPositioning.audience}它是完整“IP天赋觉醒”中的应用层：先天赋与心智、再阶段与决策，最后才讨论怎样做IP。它不判断你“有没有做IP的命”。`,
     "",
-    "## 你的IP不是表演出来的，而是翻译出来的",
+    "## 先看清自己，再选择怎样做IP",
     "",
     `你的第一表达原型是**${primary.name}**，第二原型是**${secondary.name}**。这不代表你只能做一种内容，而是说明用户最容易从哪里认识你。${primary.summary}${secondary.summary} 更合适的组合不是平均用力，而是让${primary.name}负责“为什么值得相信”，再让${secondary.name}${SECONDARY_CONTRIBUTION[secondary.id]}。`,
     "",
@@ -681,7 +681,7 @@ export function buildIpProfileBundle(model: MentalModel, reality: IpRealityInput
       containsLocation: false,
       containsIdentity: false,
       containsRawFreeText: false,
-      intendedUse: "供用户本人、Workboard及经用户授权的智能体制定内容与产品实验。",
+      intendedUse: "供用户本人、Workboard及经用户授权的智能体进行自我观察、阶段决策与可选的个人IP应用实验。",
     },
     profile,
     fullReport: buildIpReport(profile),

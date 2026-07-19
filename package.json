@@ -2,7 +2,7 @@
   "name": "wenyu",
   "version": "0.1.0",
   "private": true,
-  "description": "Wenyu: an open-source expert IP talent, mindset and content strategy engine built on a deterministic Bazi core.",
+  "description": "Wenyu: an open-source talent, mental model and life-stage decision support engine for expert personal IPs.",
   "license": "Apache-2.0",
   "scripts": {
     "test": "tsx --test lib/bazi/*.test.ts",

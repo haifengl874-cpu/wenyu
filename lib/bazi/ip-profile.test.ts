@@ -48,10 +48,10 @@ test("现实偏好只调整IP策略而不修改传入的先天心智模型", () 
   assert.match(second.profile.contentStrategy.mainFormat, /访谈|播客/);
 });
 
-test("IP长报告采用论述表达并保留现实校准问题", () => {
+test("IP应用报告采用论述表达并保留现实校准问题", () => {
   const bundle = buildIpProfileBundle(fictionalModel());
-  assert.match(bundle.fullReport, /专家型个人IP心智与发展方式报告/);
-  assert.match(bundle.fullReport, /你的IP不是表演出来的，而是翻译出来的/);
+  assert.match(bundle.fullReport, /IP天赋觉醒·个人IP应用报告/);
+  assert.match(bundle.fullReport, /先看清自己，再选择怎样做IP/);
   assert.match(bundle.fullReport, /用户为什么会信任你/);
   assert.match(bundle.fullReport, /内容怎样自然连接到产品与付费/);
   assert.match(bundle.fullReport, /系统已经替你完成的参考判断/);
