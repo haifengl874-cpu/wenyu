@@ -23,10 +23,10 @@ test("觉醒报告固定整合天赋心智阶段决策与IP应用", () => {
   assert.ok(["探索期", "积累期", "突破期", "兑现期", "调整期"].includes(bundle.profile.timing.phase));
   assert.ok(bundle.profile.mentalModel.decisionProtocol.length >= 3);
   assert.ok(bundle.profile.ipApplication.primaryArchetype.name);
-  assert.match(bundle.fullReport, /先天天赋/);
+  assert.match(bundle.fullReport, /优先天赋/);
   assert.match(bundle.fullReport, /心智模型/);
-  assert.match(bundle.fullReport, /现在处在哪个阶段/);
-  assert.match(bundle.fullReport, /怎样应用到个人IP/);
+  assert.match(bundle.fullReport, /当前阶段/);
+  assert.match(bundle.fullReport, /个人IP应用/);
 });
 
 test("觉醒报告用指定年份匹配大运与流年而不是只看原局", () => {
@@ -66,8 +66,8 @@ test("五种阶段并行评分并返回主阶段与辅阶段", () => {
   const year = analysis.daYun[2].flowYears[3].year;
   const bundle = buildAwakeningProfileBundle(analysis, year);
   const timing = bundle.profile.timing;
-  assert.equal(bundle.schemaVersion, "1.1.0");
-  assert.equal(bundle.profile.schemaVersion, "1.1.0");
+  assert.equal(bundle.schemaVersion, "1.2.0");
+  assert.equal(bundle.profile.schemaVersion, "1.2.0");
   assert.equal(timing.phaseScores.length, 5);
   assert.deepEqual(
     new Set(timing.phaseScores.map((item) => item.phase)),
@@ -101,4 +101,33 @@ test("阶段评分可复算且报告解释双主题而不是硬贴标签", () =>
   assert.match(first.fullReport, /同时带有.*次级主题/);
   assert.match(first.fullReport, /不是说未来只会发生一种事情/);
   assert.match(first.fullReport, /不代表事件必然发生/);
+});
+
+test("完整觉醒报告满足深度契约而不是用智能体简报替代", () => {
+  const analysis = fictionalAnalysis();
+  const year = analysis.daYun[2].flowYears[3].year;
+  const bundle = buildAwakeningProfileBundle(analysis, year);
+  assert.equal(bundle.reportContract.level, "full");
+  assert.ok(bundle.fullReport.length >= bundle.reportContract.minimumChineseCharacters);
+  assert.ok(bundle.fullReport.length > bundle.agentBrief.length * 5);
+  for (const heading of [
+    "一页核心结论",
+    "核心驱动力",
+    "七维天赋全景",
+    "心智模型",
+    "当前阶段",
+    "个人IP应用",
+    "表达风险",
+    "现实准备度",
+    "30天与90天",
+    "推翻条件与使用边界",
+    "接下来可以继续",
+  ]) {
+    assert.match(bundle.fullReport, new RegExp(heading));
+  }
+  for (const signal of bundle.profile.talent.allSignals) {
+    assert.match(bundle.fullReport, new RegExp(signal.name));
+  }
+  assert.doesNotMatch(bundle.fullReport, /。；|；。/);
+  assert.match(bundle.reportContract.deliveryRule, /agentBrief.*不能替代/);
 });

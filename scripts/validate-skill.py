@@ -7,6 +7,7 @@ skill = Path(__file__).resolve().parents[1] / "skills" / "wenyu-ip" / "SKILL.md"
 text = skill.read_text(encoding="utf-8")
 skill_dir = skill.parent
 entry_guide = skill_dir / "references" / "entry-and-continuation.md"
+depth_guide = skill_dir / "references" / "report-depth-contract.md"
 agent_config = skill_dir / "agents" / "openai.yaml"
 
 errors = []
@@ -44,13 +45,24 @@ if "references/entry-and-continuation.md" not in text:
     errors.append("SKILL.md must route new cases through the entry guide")
 if "每轮报告结束后" not in text:
     errors.append("SKILL.md must require continuation choices after each report")
+if "references/report-depth-contract.md" not in text:
+    errors.append("SKILL.md must require the report depth contract")
+if not depth_guide.exists():
+    errors.append("report-depth-contract.md is required")
+else:
+    depth_text = depth_guide.read_text(encoding="utf-8")
+    for requirement in ["3500–7500", "七维天赋全景", "agentBrief", "快速"]:
+        if requirement not in depth_text:
+            errors.append(f"report depth contract is missing: {requirement}")
 
 if not agent_config.exists():
     errors.append("agents/openai.yaml is required")
 else:
     agent_text = agent_config.read_text(encoding="utf-8")
-    if "先让我选择这次最想了解的方向" not in agent_text:
+    if "先让我选择想了解的方向" not in agent_text:
         errors.append("default prompt must start from user goal selection")
+    if "完整报告深度" not in agent_text or "不要用简报替代" not in agent_text:
+        errors.append("default prompt must request a full-depth report")
 
 if errors:
     for error in errors:
