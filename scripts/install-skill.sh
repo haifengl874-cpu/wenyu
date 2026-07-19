@@ -2,9 +2,9 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source_dir="$repo_root/skills/bazi-analysis"
+source_dir="$repo_root/skills/wenyu-bazi"
 skills_root="${CODEX_HOME:-$HOME/.codex}/skills"
-target="$skills_root/bazi-analysis"
+target="$skills_root/wenyu-bazi"
 
 if [[ ! -d "$repo_root/node_modules" ]]; then
   echo "Dependencies are missing. Run npm install in the repository first." >&2
@@ -19,5 +19,5 @@ if [[ -e "$target" || -L "$target" ]]; then
 fi
 
 ln -s "$source_dir" "$target"
-echo "Installed bazi-analysis -> $source_dir"
+echo "Installed wenyu-bazi -> $source_dir"
 echo "Restart Codex to refresh the skill list."

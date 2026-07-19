@@ -4,9 +4,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$source = Join-Path $repoRoot "skills\bazi-analysis"
+$source = Join-Path $repoRoot "skills\wenyu-bazi"
 $skillsRoot = Join-Path $HOME ".codex\skills"
-$target = Join-Path $skillsRoot "bazi-analysis"
+$target = Join-Path $skillsRoot "wenyu-bazi"
 
 if (-not (Test-Path -LiteralPath (Join-Path $repoRoot "package.json"))) {
   throw "Repository root could not be resolved."
@@ -30,5 +30,5 @@ if (Test-Path -LiteralPath $target) {
 }
 
 New-Item -ItemType Junction -Path $target -Target $source | Out-Null
-Write-Host "Installed bazi-analysis -> $source"
+Write-Host "Installed wenyu-bazi -> $source"
 Write-Host "Restart Codex to refresh the skill list."

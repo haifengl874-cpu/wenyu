@@ -1,6 +1,6 @@
-# Bazi Insight Skill
+# Wenyu
 
-一个可审计、可测试、默认保护隐私的八字排盘与分析 Skill。项目把确定性排盘、规则推导、现实校准和用户表达分层，避免把聊天背景倒推成命盘“命中”。
+Wenyu（问语）是一个可审计、可测试、默认保护隐私的八字排盘与分析项目。它把确定性排盘、规则推导、现实校准和用户表达分层，避免把聊天背景倒推成命盘“命中”。Codex Skill 名称为 `wenyu-bazi`。
 
 当前版本支持：
 
@@ -28,8 +28,8 @@
 ## 安装
 
 ```bash
-git clone https://github.com/RainaYu/bazi-insight-skill.git
-cd bazi-insight-skill
+git clone https://github.com/RainaYu/wenyu.git
+cd wenyu
 npm install
 ```
 
@@ -45,7 +45,7 @@ macOS / Linux：
 bash ./scripts/install-skill.sh
 ```
 
-安装脚本会把 Skill 链接到 `~/.codex/skills/bazi-analysis`。因此克隆后的仓库不要随意移动；需要换位置时，重新运行安装脚本。
+安装脚本会把 Skill 链接到 `~/.codex/skills/wenyu-bazi`。因此克隆后的仓库不要随意移动；需要换位置时，重新运行安装脚本。
 
 ## 本地验证
 
@@ -84,7 +84,7 @@ npm run bazi -- \
 ## 项目结构
 
 ```text
-skills/bazi-analysis/   Codex Skill 与命理工作流
+skills/wenyu-bazi/      Codex Skill 与命理工作流
 lib/bazi/               排盘和分析核心
 scripts/                CLI、安装与校验脚本
 types/                  第三方类型声明
