@@ -36,6 +36,7 @@ export type {
   AwakeningPhase,
   AwakeningProfile,
   AwakeningProfileBundle,
+  PhaseScore,
   TalentProfile,
   TalentSignal,
   TimingDecisionState,

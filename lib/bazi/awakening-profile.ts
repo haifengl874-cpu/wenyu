@@ -6,6 +6,12 @@ import type { MentalDimension, MentalModel } from "./mental-model";
 
 export type AwakeningPhase = "探索期" | "积累期" | "突破期" | "兑现期" | "调整期";
 
+export interface PhaseScore {
+  phase: AwakeningPhase;
+  score: number;
+  reasons: string[];
+}
+
 export interface TalentSignal {
   dimensionId: MentalDimension["id"];
   name: string;
@@ -40,7 +46,14 @@ export interface TimingDecisionState {
     eventIntensity: number;
   };
   phase: AwakeningPhase;
+  secondaryPhase: AwakeningPhase;
+  phaseScores: PhaseScore[];
   phaseConfidence: number;
+  transition: {
+    active: boolean;
+    scoreGap: number;
+    explanation: string;
+  };
   mainTask: string;
   opportunity: string;
   risk: string;
@@ -52,7 +65,7 @@ export interface TimingDecisionState {
 }
 
 export interface AwakeningProfile {
-  schemaVersion: "1.0.0";
+  schemaVersion: "1.1.0";
   principle: string;
   talent: TalentProfile;
   mentalModel: {
@@ -76,7 +89,7 @@ export interface AwakeningProfile {
 }
 
 export interface AwakeningProfileBundle {
-  schemaVersion: "1.0.0";
+  schemaVersion: "1.1.0";
   generatedFor: string;
   privacy: {
     containsBirthData: false;
@@ -163,32 +176,109 @@ function containsAny(value: string, patterns: string[]) {
   return patterns.some((pattern) => value.includes(pattern));
 }
 
-function classifyPhase(
+function clampScore(value: number) {
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function phaseScores(
   period: DaYunAnalysis,
   flow: FlowYearAnalysis,
   stage: MentalModel["currentStage"],
-): AwakeningPhase {
+): PhaseScore[] {
   const task = stage?.developmentalTask ?? "";
   const wealth = flow.wealthState.dimensions;
-  if (
-    period.tone === "challenging"
-    || (flow.tone === "challenging" && flow.dimensions.eventIntensity >= 68)
-    || period.structuralState.pattern.damages.length >= 2
-  ) return "调整期";
-  if (
-    (Math.max(wealth.profitRealization, wealth.cashCollection, wealth.assetization) >= 72
-      && flow.dimensions.wealthOpportunity >= 62)
-    || (containsAny(task, ["定价", "交换", "资源配置", "现金流", "资产"]) && flow.tone !== "challenging")
-  ) return "兑现期";
-  if (
-    flow.dimensions.eventIntensity >= 74
-    && Math.max(flow.dimensions.career, flow.dimensions.wealthOpportunity) >= 72
-  ) return "突破期";
-  if (
-    containsAny(task, ["学习", "资格", "安全感积累", "知识资产", "专业信用"])
-    || flow.dimensions.eventIntensity < 56
-  ) return "积累期";
-  return "探索期";
+  const repairs = period.structuralState.pattern.repairs.length;
+  const damages = period.structuralState.pattern.damages.length;
+  const strongestWealth = Math.max(wealth.profitRealization, wealth.cashCollection, wealth.assetization);
+  const opportunity = Math.max(flow.dimensions.career, flow.dimensions.wealthOpportunity);
+  const toneConflict = period.tone !== flow.tone;
+
+  const result: PhaseScore[] = [
+    {
+      phase: "探索期",
+      score: clampScore(
+        38
+        + (period.tone === "mixed" ? 8 : 0)
+        + (toneConflict ? 8 : 0)
+        + (flow.dimensions.eventIntensity >= 50 && flow.dimensions.eventIntensity <= 72 ? 8 : 0)
+        + (containsAny(task, ["表达", "反馈", "产品"]) ? 7 : 0)
+        - (opportunity >= 82 ? 8 : 0),
+      ),
+      reasons: [
+        toneConflict ? "大运与流年方向并不完全一致，适合保留试错空间。" : "大运与流年方向较一致，探索权重相对降低。",
+        flow.dimensions.eventIntensity <= 72 ? "流年尚未形成必须重仓的单一强触发。" : "事件强度较高，单纯探索的必要性下降。",
+      ],
+    },
+    {
+      phase: "积累期",
+      score: clampScore(
+        32
+        + (containsAny(task, ["学习", "资格", "安全感积累", "知识资产", "专业信用"]) ? 30 : 0)
+        + Math.max(0, 60 - flow.dimensions.eventIntensity) * 0.45
+        + (period.tone === "supportive" ? 6 : 0)
+        + repairs * 3,
+      ),
+      reasons: [
+        containsAny(task, ["学习", "资格", "安全感积累", "知识资产", "专业信用"])
+          ? "大运发展任务直接指向能力、资格、信用或知识资产。"
+          : "大运任务不以学习筑底为唯一主线。",
+        flow.dimensions.eventIntensity < 60 ? "流年事件强度偏低，更适合稳步筑底。" : "流年事件强度不低，积累需要服务于现实节点。",
+      ],
+    },
+    {
+      phase: "突破期",
+      score: clampScore(
+        22
+        + Math.max(0, flow.dimensions.eventIntensity - 50) * 0.7
+        + Math.max(0, opportunity - 50) * 0.65
+        + (period.tone === "supportive" ? 12 : period.tone === "mixed" ? 5 : -12)
+        + repairs * 4
+        - damages * 4,
+      ),
+      reasons: [
+        `事业与财富机会中的较强项为${opportunity}，事件强度为${flow.dimensions.eventIntensity}。`,
+        period.tone === "challenging"
+          ? "大运基调偏挑战，即使有窗口也不宜不设边界地加码。"
+          : "大运并非挑战基调，流年窗口具备被主动承接的空间。",
+      ],
+    },
+    {
+      phase: "兑现期",
+      score: clampScore(
+        24
+        + Math.max(0, strongestWealth - 48) * 0.75
+        + Math.max(0, flow.dimensions.wealthOpportunity - 50) * 0.35
+        + (containsAny(task, ["定价", "交换", "资源配置", "现金流", "资产"]) ? 22 : 0)
+        + (period.tone === "challenging" ? -10 : 4)
+        - Math.max(0, wealth.receivablesRisk - 65) * 0.25,
+      ),
+      reasons: [
+        `利润兑现、回款、资产化中的较强项为${strongestWealth}。`,
+        containsAny(task, ["定价", "交换", "资源配置", "现金流", "资产"])
+          ? "大运发展任务明确涉及价值交换与资源配置。"
+          : "大运主任务并未直接落在价值兑现。",
+      ],
+    },
+    {
+      phase: "调整期",
+      score: clampScore(
+        22
+        + (period.tone === "challenging" ? 32 : period.tone === "mixed" ? 8 : 0)
+        + (flow.tone === "challenging" ? 20 : 0)
+        + damages * 9
+        + Math.max(0, flow.dimensions.eventIntensity - 68) * 0.35
+        + Math.max(0, 58 - Math.min(flow.dimensions.relationshipStability, flow.dimensions.wealthRetention)) * 0.35
+        - repairs * 3,
+      ),
+      reasons: [
+        `大运格局损伤项${damages}条、修复项${repairs}条。`,
+        period.tone === "challenging" || flow.tone === "challenging"
+          ? "大运或流年带有明确压力信号，先处理脆弱性更重要。"
+          : "大运与流年没有形成强挑战共振，调整不是唯一主线。",
+      ],
+    },
+  ];
+  return result.sort((a, b) => b.score - a.score || a.phase.localeCompare(b.phase));
 }
 
 function timingState(analysis: BaziAnalysis, model: MentalModel, referenceYear: number): TimingDecisionState {
@@ -197,10 +287,23 @@ function timingState(analysis: BaziAnalysis, model: MentalModel, referenceYear: 
   const flow = period.flowYears.find((item) => item.year === referenceYear);
   if (!flow) throw new Error(`Year ${referenceYear} has no flow analysis`);
   const stage = model.currentStage;
-  const phase = classifyPhase(period, flow, stage);
+  const scores = phaseScores(period, flow, stage);
+  const phase = scores[0].phase;
+  const secondaryPhase = scores[1].phase;
+  const scoreGap = scores[0].score - scores[1].score;
+  const transitionActive = scoreGap < 10;
   const actions = PHASE_ACTIONS[phase];
   const alignedTone = period.tone === flow.tone;
-  const phaseConfidence = Math.min(88, Math.max(58, 68 + (alignedTone ? 7 : 0) + (stage ? 6 : 0)));
+  const calibrationBonus = model.calibration.status === "calibrated"
+    ? 8
+    : model.calibration.status === "partially-calibrated"
+      ? 4
+      : 0;
+  const rawConfidence = 56 + Math.min(18, scoreGap * 1.2) + (alignedTone ? 5 : 0) + (stage ? 4 : 0) + calibrationBonus;
+  const phaseConfidence = Math.round(Math.min(
+    model.calibration.status === "uncalibrated" ? 76 : 88,
+    transitionActive ? Math.min(rawConfidence, 68) : rawConfidence,
+  ));
   return {
     referenceYear,
     daYun: {
@@ -216,7 +319,16 @@ function timingState(analysis: BaziAnalysis, model: MentalModel, referenceYear: 
       eventIntensity: flow.dimensions.eventIntensity,
     },
     phase,
+    secondaryPhase,
+    phaseScores: scores,
     phaseConfidence,
+    transition: {
+      active: transitionActive,
+      scoreGap,
+      explanation: transitionActive
+        ? `主阶段“${phase}”与辅阶段“${secondaryPhase}”只差${scoreGap}分，属于过渡或双主题并行，不宜用单一标签概括。`
+        : `主阶段“${phase}”领先辅阶段“${secondaryPhase}”${scoreGap}分，当前主线相对清晰。`,
+    },
     mainTask: stage?.developmentalTask ?? "先确认当前阶段的现实任务，不用单一流年替代长期判断。",
     opportunity: stage?.opportunityIfIntegrated ?? flow.summary,
     risk: stage?.riskIfAvoided ?? period.structuralState.diseaseMedicine.explanation,
@@ -226,6 +338,7 @@ function timingState(analysis: BaziAnalysis, model: MentalModel, referenceYear: 
     evidence: [
       `${period.ganZhi}大运基调为${period.tone}，结构分${period.score}。`,
       `${referenceYear}${flow.ganZhi}流年事件强度${flow.dimensions.eventIntensity}，事业${flow.dimensions.career}，财富机会${flow.dimensions.wealthOpportunity}。`,
+      `五阶段评分：${scores.map((item) => `${item.phase}${item.score}`).join("、")}。`,
       stage ? `本步大运的发展任务：${stage.developmentalTask}` : "当前年份未匹配到独立心智阶段任务。",
       ...period.structuralState.pattern.repairs.slice(0, 1),
       ...period.structuralState.pattern.damages.slice(0, 1),
@@ -261,7 +374,9 @@ function buildReport(profile: AwakeningProfile) {
     "",
     "## 你现在处在哪个阶段",
     "",
-    `当前判断为**${profile.timing.phase}**，阶段置信度${profile.timing.phaseConfidence}/100。${profile.timing.mainTask} 如果完成这项任务，机会在于：${profile.timing.opportunity}；如果回避，代价可能是：${profile.timing.risk}`,
+    `你现在更接近**${profile.timing.phase}**，同时带有**${profile.timing.secondaryPhase}**的次级主题。这个判断不是说未来只会发生一种事情，而是在比较五种行动逻辑之后，确认哪一种更值得优先。${profile.timing.transition.explanation}`,
+    "",
+    `${profile.timing.mainTask} 如果完成这项任务，机会在于：${profile.timing.opportunity}；如果回避，代价可能是：${profile.timing.risk} 当前阶段置信度为${profile.timing.phaseConfidence}/100；置信度反映主辅阶段分差、运年一致性和现实校准情况，不代表事件必然发生。`,
     "",
     `这一阶段更适合增加：${profile.timing.increase.join("；")}。更适合减少：${profile.timing.reduce.join("；")}。决策方式采用：${profile.timing.decisionMode}`,
     "",
@@ -291,7 +406,7 @@ export function buildAwakeningProfileBundle(
   const timing = timingState(analysis, model, referenceYear);
   const ip = buildIpProfile(model, reality);
   const profile: AwakeningProfile = {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     principle: "先天赋与心智、再阶段与决策、最后才是个人IP应用；现实反馈优先于结构假设。",
     talent,
     mentalModel: {
@@ -314,7 +429,7 @@ export function buildAwakeningProfileBundle(
     boundary: "该报告用于传统文化视角下的自我观察与决策辅助，不是科学人格测评、心理诊断、医疗建议、投资建议或结果保证。重大决定必须结合现实资源、专业意见、可逆性和风险承受能力。",
   };
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     generatedFor: subjectId,
     privacy: {
       containsBirthData: false,
@@ -327,7 +442,7 @@ export function buildAwakeningProfileBundle(
     fullReport: buildReport(profile),
     agentBrief: [
       "# IP天赋觉醒智能体简报",
-      `阶段：${timing.phase}；大运：${timing.daYun.ganZhi}；参考年：${referenceYear}。`,
+      `主阶段：${timing.phase}；辅阶段：${timing.secondaryPhase}；过渡状态：${timing.transition.active ? "是" : "否"}；大运：${timing.daYun.ganZhi}；参考年：${referenceYear}。`,
       `核心资产：${profile.mentalModel.primaryAsset}`,
       `主要瓶颈：${profile.mentalModel.primaryBottleneck}`,
       `决策方式：${timing.decisionMode}`,
