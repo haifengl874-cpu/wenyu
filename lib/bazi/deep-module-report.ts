@@ -1,0 +1,254 @@
+import type { LifeDomainGuide, MentalDimension, MentalDimensionId, MentalModel } from "./mental-model";
+
+export type DeepModuleId =
+  | "personality"
+  | "intimacy"
+  | "love-pattern"
+  | "health"
+  | "workplace"
+  | "entrepreneurship"
+  | "wealth-decisions";
+
+export interface DeepModuleReportBundle {
+  schemaVersion: "1.0.0";
+  module: DeepModuleId;
+  title: string;
+  basis: {
+    mode: "chart-only";
+    realityCalibrationUsed: boolean;
+    usedInputs: string[];
+    excludedInputs: string[];
+    boundary: string;
+  };
+  privacy: {
+    containsBirthData: false;
+    containsLocation: false;
+    containsIdentity: false;
+    containsConversationFacts: false;
+  };
+  fullReport: string;
+  suggestedNextModules: Array<{ id: DeepModuleId; title: string; prompt: string }>;
+}
+
+interface ModuleConfig {
+  title: string;
+  purpose: string;
+  dimensionIds: MentalDimensionId[];
+  domainIds: LifeDomainGuide["id"][];
+  advantageFrame: string;
+  riskFrame: string;
+  actionFrame: string;
+}
+
+const CONFIG: Record<DeepModuleId, ModuleConfig> = {
+  personality: {
+    title: "性格与心智操作手册",
+    purpose: "解释这套先天配置怎样形成判断、情绪、防御和执行方式，以及优势在什么情况下会反噬。",
+    dimensionIds: ["cognition", "emotion", "defense", "execution"],
+    domainIds: ["self"],
+    advantageFrame: "这套心智最值得保留的不是某个性格标签，而是处理复杂问题和承担长期结果的能力。",
+    riskFrame: "主要风险是内部确定性建立得太快，外部反证、情绪表达和求助进入得较晚。",
+    actionFrame: "成熟不是削弱主见，而是给判断增加反证、给责任增加边界、给压力增加恢复出口。",
+  },
+  intimacy: {
+    title: "亲密关系深度分析",
+    purpose: "分析亲密关系中的安全感、责任投入、共同决策、冲突循环和长期相处规则。",
+    dimensionIds: ["relationships", "emotion", "defense"],
+    domainIds: ["relationship"],
+    advantageFrame: "关系中的优势通常是重承诺、愿意解决现实问题，并能为长期安排承担责任。",
+    riskFrame: "主要风险是用方案和承担代替感受确认，使冲突从具体事件升级为决定权之争。",
+    actionFrame: "关系成熟的重点是把事实、感受、需要和方案分开，并提前约定共同决策程序。",
+  },
+  "love-pattern": {
+    title: "感情模式与伴侣互动",
+    purpose: "分析恋爱表达、吸引模式、承诺方式、不安全感与伴侣互动中的高频触发点。",
+    dimensionIds: ["relationships", "emotion"],
+    domainIds: ["relationship"],
+    advantageFrame: "更容易用可靠、投入和现实安排表达喜欢，而不是只停留在口头热情。",
+    riskFrame: "主要风险是双方表达爱的语言不同：本人认为已经承担很多，对方仍可能感觉没有被理解。",
+    actionFrame: "恋爱中的关键训练是先确认感受与需要，再进入解决方案和长期安排。",
+  },
+  health: {
+    title: "压力与健康管理",
+    purpose: "分析压力怎样被身体和情绪承接，识别恢复方式、预警信号与寻求专业帮助的边界。",
+    dimensionIds: ["emotion", "defense", "execution"],
+    domainIds: ["health"],
+    advantageFrame: "短期压力下通常仍能维持功能并恢复秩序，这是承压优势而不是健康证明。",
+    riskFrame: "主要风险是功能正常掩盖真实负荷，把睡眠、紧张和情绪变化延后处理。",
+    actionFrame: "健康管理只采用现实指标：睡眠、疼痛、精力、情绪和体能趋势；持续异常应交给专业人员。",
+  },
+  workplace: {
+    title: "职场关系与领导方式",
+    purpose: "分析适配环境、向上沟通、同级协作、带团队和客户边界。",
+    dimensionIds: ["authority", "cognition", "execution", "relationships"],
+    domainIds: ["career", "collaboration"],
+    advantageFrame: "优势是能够形成专业判断、承担结果，并在权限清楚时成为可靠负责人。",
+    riskFrame: "主要风险是对低质量管理敏感，同时又可能把自己的高标准变成对他人的持续盯控。",
+    actionFrame: "职场成熟依靠权责清单、异议表达、检查点授权和书面协作，而不是依靠默契。",
+  },
+  entrepreneurship: {
+    title: "创业心智与产品决策",
+    purpose: "分析创始人的优势、产品陷阱、用户验证、授权机制、定价与现金边界。",
+    dimensionIds: ["cognition", "execution", "authority", "moneyBehavior"],
+    domainIds: ["entrepreneurship", "collaboration", "money"],
+    advantageFrame: "优势在于专业判断、产品深度和长期迭代，适合把经验沉淀为工具、方法或标准化服务。",
+    riskFrame: "主要风险不是做不出产品，而是产品逻辑替代用户验证，定价、回款和授权晚于功能开发。",
+    actionFrame: "产品决策必须把用户问题、最小验证、付费证据、交付成本和退出条件放在同一张决策单上。",
+  },
+  "wealth-decisions": {
+    title: "财富行为与重大决策",
+    purpose: "分析金钱心理、合作分配、现金留存、风险隔离与重大投入协议。",
+    dimensionIds: ["moneyBehavior", "cognition", "defense"],
+    domainIds: ["money", "entrepreneurship"],
+    advantageFrame: "更适合通过专业、信用、产品与长期复利积累财富，而不是依赖不可控的短期行情。",
+    riskFrame: "主要风险是先看项目价值和收入规模，后补算成本、到账、分成与个人实际留存。",
+    actionFrame: "重大财务决定必须分开核算营收、利润、到账和留存，并写明最坏损失与停止条件。",
+  },
+};
+
+const MODULE_ORDER: DeepModuleId[] = [
+  "personality",
+  "entrepreneurship",
+  "workplace",
+  "intimacy",
+  "love-pattern",
+  "health",
+  "wealth-decisions",
+];
+
+function sentence(items: string[]) {
+  return items.map((item) => item.trim().replace(/[。；]+$/u, "")).filter(Boolean).join("；") + "。";
+}
+
+function dimensionById(model: MentalModel, id: MentalDimensionId) {
+  return model.dimensions.find((item) => item.id === id)!;
+}
+
+function domainById(model: MentalModel, id: LifeDomainGuide["id"]) {
+  return model.lifeDomains.find((item) => item.id === id)!;
+}
+
+function dimensionParagraph(item: MentalDimension) {
+  return [
+    `### ${item.title}`,
+    "",
+    `${item.talent} 这一优势在压力下可能转成：${item.shadow} 最容易触发它的场景是${item.trigger.replace(/[。]+$/u, "")}。`,
+    "",
+    `可以观察两个信号：${sentence(item.observableSignals)}更成熟的替代动作是${sentence(item.matureActions)}这一判断的结构置信度为${item.confidence}/100，依据是${sentence(item.evidence)}`,
+    "",
+  ].join("\n");
+}
+
+function domainParagraph(item: LifeDomainGuide) {
+  return [
+    `### ${item.title}`,
+    "",
+    `${item.coreJudgment} 可以利用的优势是${sentence(item.advantages)}但需要防止${sentence(item.failureModes)}`,
+    "",
+    `更适合${sentence(item.suitableScenes)}相对不适合长期停留在${sentence(item.unsuitableScenes)}实际操作上应遵守${sentence(item.operatingRules)}`,
+    "",
+  ].join("\n");
+}
+
+function stageParagraph(model: MentalModel, config: ModuleConfig) {
+  if (!model.currentStage) return "尚未指定参考年份，因此本报告只分析先天底盘，不推断当前大运任务。";
+  const stage = model.currentStage;
+  return `当前处于${stage.ganZhi}阶段（${stage.startYear}—${stage.endYear}）。放在“${config.title}”中，本阶段任务是${stage.developmentalTask} 如果继续沿用旧模式，${stage.riskIfAvoided}；如果完成转换，${stage.opportunityIfIntegrated} 可执行动作是${sentence(stage.actions)}判断依据为${sentence(stage.evidence)}`;
+}
+
+function buildActionPlan(model: MentalModel, dimensions: MentalDimension[], domains: LifeDomainGuide[]) {
+  const actions = [
+    ...dimensions.flatMap((item) => item.matureActions.slice(0, 1)),
+    ...domains.flatMap((item) => item.operatingRules.slice(0, 2)),
+    ...(model.currentStage?.actions ?? []),
+  ];
+  return [...new Set(actions)].slice(0, 7);
+}
+
+export function buildDeepModuleReport(model: MentalModel, module: DeepModuleId): DeepModuleReportBundle {
+  const config = CONFIG[module];
+  if (!config) throw new Error(`Unsupported deep module: ${module}`);
+  const dimensions = config.dimensionIds.map((id) => dimensionById(model, id));
+  const domains = config.domainIds.map((id) => domainById(model, id));
+  const patterns = model.integratedPatterns
+    .filter((item) => module !== "health" || item.id === "pattern-control-load")
+    .slice(0, module === "personality" ? 4 : 3);
+  const actions = buildActionPlan(model, dimensions, domains);
+  const realityCalibrationUsed = model.calibration.answered > 0;
+  const report = [
+    `# ${config.title}`,
+    "",
+    "> 输入边界：本报告只使用已确认命盘生成的原局结构、心智模型与指定年份所在大运。没有读取职业、收入、产品、婚恋经历或此前对话事实；如果以后加入现实校准，会单独标注，不会回写命盘。",
+    "",
+    "## 核心结论",
+    "",
+    `${config.purpose} ${domains[0].coreJudgment}`,
+    "",
+    `${config.advantageFrame} ${config.riskFrame} ${config.actionFrame}`,
+    "",
+    "## 为什么会形成这种模式",
+    "",
+    `${model.structuralSynthesis.coreConfiguration} ${model.structuralSynthesis.primaryAsset} 真正的瓶颈是${model.structuralSynthesis.primaryBottleneck} 因此最重要的成长杠杆是${model.structuralSynthesis.growthLever}`,
+    "",
+    `结构依据为${sentence(model.structuralSynthesis.evidenceChain)}这些是命盘生成的行为假设，不等同于已经发生的现实事实。`,
+    "",
+    "## 关键心智维度",
+    "",
+    ...dimensions.map(dimensionParagraph),
+    "## 跨维度行为回路",
+    "",
+    ...patterns.flatMap((item) => [
+      `### ${item.title}`,
+      "",
+      `${item.structuralChain} 健康状态下，${item.healthyExpression}；压力增大时，容易沿着“${item.pressureLoop.join(" → ")}”循环。现实中可以观察${sentence(item.realWorldScenes)}打断位置是${sentence(item.integrationActions)}`,
+      "",
+    ]),
+    "## 落到现实场景",
+    "",
+    ...domains.map(domainParagraph),
+    "## 当前大运中的阶段任务",
+    "",
+    stageParagraph(model, config),
+    "",
+    "## 接下来90天可以直接执行",
+    "",
+    actions.map((action, index) => `${index + 1}. ${action}`).join("\n"),
+    "",
+    "## 决策协议",
+    "",
+    ...model.decisionProtocol.flatMap((item) => [
+      `当${item.trigger.replace(/[。]+$/u, "")}时，默认反应可能是${item.automaticReaction.replace(/[。]+$/u, "")}。替代动作是${item.replacementAction}复盘只检查：${item.reviewMetric}`,
+      "",
+    ]),
+    "## 使用边界",
+    "",
+    "本报告是传统命理结构生成的行为假设，不是心理、医疗、职业、法律或投资诊断。涉及健康、法律、投资和重大财务事项时，应结合现实数据与专业意见；用户明确反馈优先于模型推断。",
+    "",
+  ].join("\n");
+
+  return {
+    schemaVersion: "1.0.0",
+    module,
+    title: config.title,
+    basis: {
+      mode: "chart-only",
+      realityCalibrationUsed,
+      usedInputs: ["已确认四柱的结构分析", "心智模型", model.currentStage ? "指定年份所在大运" : "未指定当前大运"],
+      excludedInputs: ["职业与学历", "收入与资产", "产品与公司", "婚恋和健康经历", "此前对话事实"],
+      boundary: realityCalibrationUsed
+        ? "报告包含用户明确提交的心智纠错，但不读取其他现实背景。"
+        : "报告未使用现实纠错，全部具体表现均为待验证假设。",
+    },
+    privacy: {
+      containsBirthData: false,
+      containsLocation: false,
+      containsIdentity: false,
+      containsConversationFacts: false,
+    },
+    fullReport: report,
+    suggestedNextModules: MODULE_ORDER
+      .filter((id) => id !== module)
+      .slice(0, 3)
+      .map((id) => ({ id, title: CONFIG[id].title, prompt: `继续分析我的${CONFIG[id].title}` })),
+  };
+}
