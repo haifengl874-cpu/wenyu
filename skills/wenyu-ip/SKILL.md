@@ -173,9 +173,9 @@ Windows 运行 `scripts/run.ps1`，macOS/Linux 运行 `scripts/run.sh`。脚本�
 
 ## 裁决标准
 
-读取 [references/analysis-standard.md](references/analysis-standard.md)。用户要求全面、深度、经典依据、病药、调候、藏干暗线、场景法或命盘评分时，再完整读取 [references/deep-analysis-framework.md](references/deep-analysis-framework.md)。输出含 `ruleIds`、用户要求经典依据或算法审计时，读取 [references/classic-rule-registry.md](references/classic-rule-registry.md)，并用 `rules` 模式取得完整条件与排除项。用户要求高阶升学、职业、财富量化或多命盘比较时，完整读取 [references/real-world-mapping.md](references/real-world-mapping.md)。用户要求合婚、成婚应期、关系发展或双盘共振时，完整读取 [references/marriage-compatibility.md](references/marriage-compatibility.md)。用户要求建立案例库、盲测或比较算法版本时，完整读取 [references/benchmark-standard.md](references/benchmark-standard.md)。严格区分确定性排盘事实、规则推导、事前预测、事后解释和现实事件。不要用神煞替代旺衰、格局、十神与宫位分析。
+读取 [references/analysis-standard.md](references/analysis-standard.md)。凡涉及原局总论、全面分析、专业命盘、事业财富婚姻健康综合取象或大运详批，完整读取 [references/total-judgment-imagery.md](references/total-judgment-imagery.md)，优先读取程序 `totalJudgment`：先以子平理法定根象，再用盲派宾主、体用、宫位与做功展开人事物心，最后让跨域候选竞争主次；不得把盲派缩减为神煞，也不得见字直断。用户要求全面、深度、经典依据、病药、调候、藏干暗线、场景法或命盘评分时，再完整读取 [references/deep-analysis-framework.md](references/deep-analysis-framework.md)。输出含 `ruleIds`、用户要求经典依据或算法审计时，读取 [references/classic-rule-registry.md](references/classic-rule-registry.md)，并用 `rules` 模式取得完整条件与排除项。用户要求高阶升学、职业、财富量化或多命盘比较时，完整读取 [references/real-world-mapping.md](references/real-world-mapping.md)。用户要求合婚、成婚应期、关系发展或双盘共振时，完整读取 [references/marriage-compatibility.md](references/marriage-compatibility.md)。用户要求建立案例库、盲测或比较算法版本时，完整读取 [references/benchmark-standard.md](references/benchmark-standard.md)。严格区分确定性排盘事实、规则推导、事前预测、事后解释和现实事件。不要用神煞替代旺衰、格局、十神与宫位分析。
 
-每个结论使用“主断 → 做功链条 → 现实取象 → 置信度 → 推翻条件”。不要罗列同等权重的相反结果。若存在次要可能，明确其权重低于主断。
+每个结论使用“主断 → 做功链条 → 人事物心共象 → 现实取象 → 置信度 → 推翻条件”。先寻找跨域共同事件，再拆分事业、财富、关系、家庭、迁移、身心等伴随影响；不要把同一十神在不同模块中割裂成互不相关的标签。不要罗列同等权重的相反结果。若存在次要可能，明确其权重低于主断。
 
 原局分析必须读取 `structure.energy`、`structure.expert`、`structure.circulation`、`structure.relations`、`structure.pattern`。旺衰必须展示得令、得地、得势和反证；调候、格局、扶抑、通关用神必须分栏，不能压成一个万能喜用神。病药必须说明药的状态、代价和岁运触发。`structure.relations` 中 `scope=藏干、type=暗合` 的项目必须单列为门派暗线，展示 `hiddenPairs`，不能混入六合。刑冲合害只报告结构作用，不得直接翻译成具体事件；合必须说明“有合意”还是“具备成化条件”，格局必须说明成格证据和破格损点。
 

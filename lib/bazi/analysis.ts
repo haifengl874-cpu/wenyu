@@ -11,6 +11,8 @@ import { buildPracticalGuidance } from "./practical-guidance";
 import type { PracticalGuidance } from "./practical-guidance";
 import { buildMentalModel } from "./mental-model";
 import type { MentalModel } from "./mental-model";
+import { analyzeTotalJudgmentImagery } from "./total-imagery";
+import type { TotalJudgmentImagery } from "./total-imagery";
 import type { BaziChart, DaYunPeriod, FiveElement, FlowYear } from "./types";
 
 export interface DomainAnalysis { title: string; conclusion: string; basis: string }
@@ -66,6 +68,7 @@ export interface BaziAnalysis {
   wealthStructure: NatalWealthStructure;
   practicalGuidance: PracticalGuidance;
   mentalModel: MentalModel;
+  totalJudgment: TotalJudgmentImagery;
   domains: DomainAnalysis[];
   daYun: DaYunAnalysis[];
   disclaimer: string;
@@ -580,6 +583,7 @@ export function analyzeBazi(chart: BaziChart): BaziAnalysis {
   const spouseHidden = Object.values(chart.pillars).flatMap((p) => p.hiddenStems).some((h) => chart.input.gender === "male" ? ["正财", "偏财"].includes(h.tenGod) : ["正官", "七杀"].includes(h.tenGod));
   const palaceRelations = relations.filter((item) => item.includes("日柱"));
   const practicalGuidance = buildPracticalGuidance(chart, structure, wealthStructure);
+  const totalJudgment = analyzeTotalJudgmentImagery(chart, structure);
   return {
     strength,
     pattern: { primary, alternate, summary: structure.pattern.summary },
@@ -588,6 +592,7 @@ export function analyzeBazi(chart: BaziChart): BaziAnalysis {
     wealthStructure,
     practicalGuidance,
     mentalModel: buildMentalModel(chart, structure, wealthStructure, practicalGuidance),
+    totalJudgment,
     frameworks: [
       { name: "格局法", conclusion: `${structure.pattern.status}：${structure.pattern.usefulPath}` },
       { name: "扶抑法", conclusion: strong ? `方向偏${roles.officer}、${roles.output}、${roles.wealth}，即克、泄、耗；${chart.dayMaster.element}与${roles.resource}不宜再无条件增加。` : weak ? `方向偏${roles.resource}与${chart.dayMaster.element}，先恢复承载，再看财官。` : "日主接近中和，格局与流通优先于机械补偏。" },

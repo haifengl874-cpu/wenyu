@@ -325,6 +325,7 @@ function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-chec
       wealthStructure: analysis.wealthStructure,
       practicalGuidance: analysis.practicalGuidance,
       mentalModel,
+      totalJudgment: analysis.totalJudgment,
       relations: analysis.relations,
       domains: analysis.domains,
       calibration,

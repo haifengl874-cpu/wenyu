@@ -1,6 +1,16 @@
 export { calculateBazi, DEFAULT_BAZI_SETTINGS } from "./engine";
 export { analyzeBazi } from "./analysis";
 export type { BaziAnalysis, DaYunAnalysis, DomainAnalysis, FlowYearAnalysis } from "./analysis";
+export { analyzeTotalJudgmentImagery } from "./total-imagery";
+export type {
+  CrossDomainImage,
+  GlobalMechanism,
+  ImageryAction,
+  ImageryCandidate,
+  ImageryDomain,
+  ImageryPosition,
+  TotalJudgmentImagery,
+} from "./total-imagery";
 export { buildMentalModel, calibrateMentalModel, selectMentalStage } from "./mental-model";
 export type {
   CoreDrive,

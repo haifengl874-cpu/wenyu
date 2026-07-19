@@ -10,6 +10,7 @@ entry_guide = skill_dir / "references" / "entry-and-continuation.md"
 depth_guide = skill_dir / "references" / "report-depth-contract.md"
 narrative_guide = skill_dir / "references" / "narrative-style.md"
 action_guide = skill_dir / "references" / "user-action-guidance.md"
+imagery_guide = skill_dir / "references" / "total-judgment-imagery.md"
 agent_config = skill_dir / "agents" / "openai.yaml"
 
 errors = []
@@ -74,6 +75,16 @@ else:
     for requirement in ["本盘排序", "身体部位关注排序", "命盘提供身体巡视地图", "医学负责确认实际问题"]:
         if requirement not in action_text:
             errors.append(f"health action guide is missing: {requirement}")
+
+if "references/total-judgment-imagery.md" not in text:
+    errors.append("SKILL.md must require the total judgment imagery guide")
+if not imagery_guide.exists():
+    errors.append("total-judgment-imagery.md is required")
+else:
+    imagery_text = imagery_guide.read_text(encoding="utf-8")
+    for requirement in ["理法决定哪些象", "宾主与内外", "体用与结果", "一象四取", "跨域共象", "候选事件竞争", "totalJudgment"]:
+        if requirement not in imagery_text:
+            errors.append(f"total judgment imagery guide is missing: {requirement}")
 
 if not agent_config.exists():
     errors.append("agents/openai.yaml is required")
