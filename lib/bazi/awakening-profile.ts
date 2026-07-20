@@ -389,6 +389,9 @@ function spoken(value: string) {
       "用固定发布节奏、真实用户反馈和标准化授权，建立“判断—交付—反馈—修正”的外循环",
       "固定拿出初版的时间，让真实用户来试，也把可以分工的部分交出去",
     )
+    .replaceAll("模型一旦闭合", "一旦认定自己的思路已经完整")
+    .replaceAll("外部反证进入得较慢", "不太容易马上听进反对意见")
+    .replaceAll("外部反证", "不同意见")
     .replaceAll("结构置信度", "判断把握")
     .replaceAll("结构证据", "判断依据")
     .replaceAll("成长杠杆", "更合适的做法")
@@ -493,7 +496,7 @@ function buildReport(profile: AwakeningProfile) {
     .slice(0, 5)
     .map((item, index) => `${index + 1}. ${spoken(item)}。`)
     .join("\n");
-  const evidence = `命盘里与${topTalents.map((item) => talentName(item.name)).join("、")}有关的信号最集中；再看当前的${profile.timing.daYun.ganZhi}大运和${profile.timing.flowYear.ganZhi}流年，${isMinor ? "重点也落在学习方法、表达练习和长期兴趣上" : `眼下更适合先完成“${currentTask}”这件事`}`;
+  const evidence = `命盘里与${topTalents.map((item) => talentName(item.name)).join("、")}有关的信号最集中；再看当前的${profile.timing.daYun.ganZhi}大运和${profile.timing.flowYear.ganZhi}流年，${isMinor ? "重点也落在学习方法、表达练习和长期兴趣上" : "这一阶段也在推动你把个人能力变成外界看得见、用得上的结果"}`;
   const nextModules = isMinor
     ? [
         "1. **学习方式与选科方向**：看看怎样学得更稳，哪些能力值得长期培养。",
@@ -515,9 +518,11 @@ function buildReport(profile: AwakeningProfile) {
     "",
     `你做事有一个明显特点：事情越清楚、目标越具体，你越能稳住节奏。你身上最可贵的，不是某一个孤立优点，而是${spoken(profile.talent.primaryAsset)}。这让你遇到复杂事情时，通常能比别人更早看见重点，也更愿意把结果扛下来。`,
     "",
-    `但你也有一个很明确的卡点：${bottleneck}。这不代表能力不够，恰恰常常是因为你在心里已经想得太多、扛得太多，外部反馈却来得太晚。对你来说，${nextMove}，往往比继续闷头加码更有用。`,
+    isMinor
+      ? `但你也有一个很明确的卡点：${bottleneck}。这不代表能力不够，恰恰常常是因为你在心里已经想得太多、扛得太多，外部反馈却来得太晚。对你来说，${nextMove}，往往比继续闷头加码更有用。`
+      : "这份能力也有代价：你容易在心里把一件事做得很重。真正会拖慢你的那一步，我放到后面单独讲。",
     "",
-    `眼下走到${profile.timing.daYun.ganZhi}大运，${profile.timing.referenceYear}年又碰上${profile.timing.flowYear.ganZhi}。这段时间以${profile.timing.phase}为主，也夹着${profile.timing.secondaryPhase}的味道。${isMinor ? "这一段先别急着给未来定死方向，下面会具体说该练什么。" : `简单说，眼前最重要的不是把所有事一口气做大，而是${currentTask}。`}`,
+    `眼下走到${profile.timing.daYun.ganZhi}大运，${profile.timing.referenceYear}年又碰上${profile.timing.flowYear.ganZhi}。这段时间以${profile.timing.phase}为主，也夹着${profile.timing.secondaryPhase}的味道。${isMinor ? "这一段先别急着给未来定死方向，下面会具体说该练什么。" : "运势的重点落在把能力变成外界看得见的成果，具体怎么做，放到后面细讲。"}`,
     "",
     "## 你靠什么把事情做成",
     "",
