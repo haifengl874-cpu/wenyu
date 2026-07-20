@@ -14,6 +14,7 @@ export type {
 export { buildMentalModel, calibrateMentalModel, selectMentalStage } from "./mental-model";
 export type {
   CoreDrive,
+  MentalDecisionRule,
   MentalCalibrationFeedback,
   MentalCalibrationQuestion,
   MentalCalibrationSummary,
@@ -22,9 +23,29 @@ export type {
   MentalFeedbackValue,
   MentalModel,
   MentalStageTask,
+  SelfOperatingSystem,
 } from "./mental-model";
+export { buildDecisionSupport } from "./decision-support";
+export type { DecisionDomain, DecisionOptionAudit, DecisionSupportBundle, DecisionSupportInput } from "./decision-support";
+export { buildDevelopmentPathProfile, buildDevelopmentPathReport } from "./development-path";
+export type { DevelopmentPathProfile, DevelopmentTrack } from "./development-path";
+export { buildCareerFitAssessment, buildCareerFitReport } from "./career-fit";
+export type { CareerFitAssessment, CareerFitItem } from "./career-fit";
 export { buildAgentBrief, buildMentalProfileBundle, buildMentalReport, buildWorkboardActionPlan } from "./mental-model-export";
 export type { MentalProfileBundle, WorkboardAction } from "./mental-model-export";
+export {
+  auditFollowUpNarrative,
+  auditWarmClassicalNarrative,
+  buildFollowUpNarrative,
+  finalizeWarmClassicalReport,
+} from "./narrative-renderer";
+export type {
+  FollowUpNarrativeAudit,
+  FollowUpNarrativeInput,
+  FollowUpNarrativeKind,
+  NarrativeAudit,
+  NarrativeKind,
+} from "./narrative-renderer";
 export { buildIpAgentBrief, buildIpProfile, buildIpProfileBundle, buildIpReport, parseIpRealityInput } from "./ip-profile";
 export type {
   IpArchetypeId,

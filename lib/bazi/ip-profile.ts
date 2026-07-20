@@ -1,4 +1,5 @@
 import type { CoreDrive, MentalDimension, MentalModel } from "./mental-model";
+import { finalizeWarmClassicalReport } from "./narrative-renderer";
 
 export type IpArchetypeId =
   | "expert-explainer"
@@ -584,7 +585,7 @@ export function buildIpReport(profile: IpProfile) {
   const unknownNote = unknownReadiness.length && knownReadiness.length
     ? `尚未取得的现实维度是${unknownReadiness.map((item) => item.name).join("、")}，保持未知即可，不影响先执行方案。`
     : "";
-  return [
+  const draft = [
     "# IP天赋觉醒·个人IP应用报告",
     "",
     `> 本报告面向${profile.productPositioning.audience}它是完整“IP天赋觉醒”中的应用层：先天赋与心智、再阶段与决策，最后才讨论怎样做IP。它不判断你“有没有做IP的命”。`,
@@ -649,6 +650,7 @@ export function buildIpReport(profile: IpProfile) {
     profile.boundary,
     "",
   ].join("\n");
+  return finalizeWarmClassicalReport(draft, "ip");
 }
 
 export function buildIpAgentBrief(profile: IpProfile) {

@@ -54,9 +54,9 @@ test("IP应用报告采用论述表达并保留现实校准问题", () => {
   assert.match(bundle.fullReport, /先看清自己，再选择怎样做IP/);
   assert.match(bundle.fullReport, /用户为什么会信任你/);
   assert.match(bundle.fullReport, /内容怎样自然连接到产品与付费/);
-  assert.match(bundle.fullReport, /系统已经替你完成的参考判断/);
+  assert.match(bundle.fullReport, /这份报告先给出的参考判断/);
   assert.match(bundle.fullReport, /不需要先完成问卷/);
-  assert.match(bundle.fullReport, /继续探索：从IP报告进入个人操作系统/);
+  assert.match(bundle.fullReport, /继续探索：从IP报告进入个人平时做决定的方式/);
   assert.doesNotMatch(bundle.fullReport, /适合做IP[:：]\s*\d+|不适合做IP/);
   assert.equal(bundle.profile.calibrationQuestions.length, 9);
   assert.equal(bundle.profile.referenceAnswers.length, 8);

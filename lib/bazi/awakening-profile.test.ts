@@ -14,19 +14,19 @@ function fictionalAnalysis() {
   return analyzeBazi(chart);
 }
 
-test("觉醒报告固定整合天赋心智阶段决策与IP应用", () => {
+test("用户选择IP时觉醒报告整合天赋心智阶段决策与IP应用", () => {
   const analysis = fictionalAnalysis();
   const year = analysis.daYun[1].flowYears[2].year;
-  const bundle = buildAwakeningProfileBundle(analysis, year);
+  const bundle = buildAwakeningProfileBundle(analysis, year, {}, "anonymous-case", "ip");
   assert.equal(bundle.profile.talent.allSignals.length, 7);
   assert.equal(bundle.profile.talent.prioritySignals.length, 3);
   assert.ok(["探索期", "积累期", "突破期", "兑现期", "调整期"].includes(bundle.profile.timing.phase));
   assert.ok(bundle.profile.mentalModel.decisionProtocol.length >= 3);
-  assert.ok(bundle.profile.ipApplication.primaryArchetype.name);
-  assert.match(bundle.fullReport, /优先天赋/);
-  assert.match(bundle.fullReport, /心智模型/);
-  assert.match(bundle.fullReport, /当前阶段/);
-  assert.match(bundle.fullReport, /个人IP应用/);
+  assert.ok(bundle.profile.ipApplication?.primaryArchetype.name);
+  assert.match(bundle.fullReport, /你靠什么把事情做成/);
+  assert.match(bundle.fullReport, /你最容易在哪一步卡住|你最容易卡在哪里/);
+  assert.match(bundle.fullReport, /眼下这几年/);
+  assert.match(bundle.fullReport, /如果做个人IP/);
 });
 
 test("觉醒报告用指定年份匹配大运与流年而不是只看原局", () => {
@@ -66,8 +66,9 @@ test("五种阶段并行评分并返回主阶段与辅阶段", () => {
   const year = analysis.daYun[2].flowYears[3].year;
   const bundle = buildAwakeningProfileBundle(analysis, year);
   const timing = bundle.profile.timing;
-  assert.equal(bundle.schemaVersion, "1.2.0");
-  assert.equal(bundle.profile.schemaVersion, "1.2.0");
+  assert.equal(bundle.schemaVersion, "1.4.0");
+  assert.equal(bundle.profile.schemaVersion, "1.4.0");
+  assert.equal(bundle.profile.careerFit.ranking.length, 5);
   assert.equal(timing.phaseScores.length, 5);
   assert.deepEqual(
     new Set(timing.phaseScores.map((item) => item.phase)),
@@ -92,36 +93,33 @@ test("阶段分差决定过渡状态且限制置信度", () => {
   }
 });
 
-test("阶段评分可复算且报告解释双主题而不是硬贴标签", () => {
+test("阶段评分可复算且正文用人话解释主辅主题", () => {
   const analysis = fictionalAnalysis();
   const year = analysis.daYun[1].flowYears[5].year;
   const first = buildAwakeningProfileBundle(analysis, year);
   const second = buildAwakeningProfileBundle(analysis, year);
   assert.deepEqual(first.profile.timing.phaseScores, second.profile.timing.phaseScores);
-  assert.match(first.fullReport, /同时带有.*次级主题/);
-  assert.match(first.fullReport, /不是说未来只会发生一种事情/);
-  assert.match(first.fullReport, /不代表事件必然发生/);
+  assert.match(first.fullReport, /以.*为主，也夹着.*的味道/);
+  assert.match(first.fullReport, /大运说的是这一段路的底色/);
+  assert.doesNotMatch(first.fullReport, /阶段置信度|结构分差|事件必然发生/);
 });
 
 test("完整觉醒报告满足深度契约而不是用智能体简报替代", () => {
   const analysis = fictionalAnalysis();
   const year = analysis.daYun[2].flowYears[3].year;
-  const bundle = buildAwakeningProfileBundle(analysis, year);
+  const bundle = buildAwakeningProfileBundle(analysis, year, {}, "anonymous-case", "ip");
   assert.equal(bundle.reportContract.level, "full");
   assert.ok(bundle.fullReport.length >= bundle.reportContract.minimumChineseCharacters);
   assert.ok(bundle.fullReport.length > bundle.agentBrief.length * 5);
   for (const heading of [
-    "一页核心结论",
-    "核心驱动力",
-    "七维天赋全景",
-    "心智模型",
-    "当前阶段",
-    "个人IP应用",
-    "表达风险",
-    "现实准备度",
-    "30天与90天",
-    "推翻条件与使用边界",
-    "接下来可以继续",
+    "先说结论",
+    "你靠什么把事情做成",
+    "你最容易在哪一步卡住",
+    "眼下这几年",
+    "怎样工作，会更顺手",
+    "接下来可以做什么",
+    "为什么这样判断",
+    "还可以继续看",
   ]) {
     assert.match(bundle.fullReport, new RegExp(heading));
   }
@@ -129,5 +127,14 @@ test("完整觉醒报告满足深度契约而不是用智能体简报替代", ()
     assert.match(bundle.fullReport, new RegExp(signal.name));
   }
   assert.doesNotMatch(bundle.fullReport, /。；|；。/);
+  assert.doesNotMatch(
+    bundle.fullReport,
+    /结构置信度|结构分差|成长杠杆|行为假设|输入边界|校准状态|推翻条件|核心资产|主要瓶颈/,
+  );
+  const sentences = bundle.fullReport
+    .split(/[。！？\n]/u)
+    .map((item) => item.replace(/^[#>*\d.\s-]+/u, "").trim())
+    .filter((item) => item.length >= 16);
+  assert.ok(sentences.length - new Set(sentences).size <= 1, "正文不应反复使用同一句话");
   assert.match(bundle.reportContract.deliveryRule, /agentBrief.*不能替代/);
 });

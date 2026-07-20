@@ -1,4 +1,5 @@
 import type { IntegratedMentalPattern, LifeDomainGuide, MentalDimension, MentalModel } from "./mental-model";
+import { finalizeWarmClassicalReport } from "./narrative-renderer";
 
 export interface WorkboardAction {
   id: string;
@@ -149,8 +150,9 @@ function lifeDomainSection(item: LifeDomainGuide) {
   ].join("\n");
 }
 
-export function buildMentalReport(model: MentalModel) {
+function buildMentalReportLegacy(model: MentalModel) {
   const stage = model.currentStage;
+  const operatingSystem = model.selfOperatingSystem;
   const driveNarrative = model.coreDrives.slice(0, 3).map((drive) =>
     `${drive.name}的内部强度为${drive.score}，表现为${stripEnd(drive.expression)}；使用过度时，${stripEnd(drive.costWhenOverused)}。`,
   ).join(" ");
@@ -186,6 +188,18 @@ export function buildMentalReport(model: MentalModel) {
     "",
     `真正可能卡住上限的是，${model.structuralSynthesis.primaryBottleneck} 因此最有效的成长杠杆不是继续堆积知识，而是${model.structuralSynthesis.growthLever}`,
     "",
+    "## 你的个人操作系统",
+    "",
+    `${operatingSystem.identityStatement} 这不是一个固定标签，而是一套可观察、可校准的工作假设。`,
+    "",
+    `你的默认行为回路通常沿着“${operatingSystem.defaultLoop.join(" → ")}”展开。真正需要留意的不是优势本身，而是优势使用过度以后，是否开始出现下面这些信号。`,
+    "",
+    ...operatingSystem.triggerProtocols.flatMap((item) => [
+      `### ${item.title}：看到信号就换动作`,
+      "",
+      `当${stripEnd(item.trigger)}时，你可能自动进入“${stripEnd(item.automaticReaction)}”的状态。可观察信号是${sentence(item.observableSignals)}一旦出现，不必否定自己，直接换成这个动作：${item.replacementAction}复盘只检查一件事：${item.reviewMetric}`,
+      "",
+    ]),
     "## 为什么会形成这种性格",
     "",
     `命盘给出的结构证据是：${evidenceSentence(model.structuralSynthesis.evidenceChain)}这些依据共同指向一个结论——内部承载、判断和自我要求较强，但能量从内部认知走向外部表达、交易与协作时存在瓶颈。`,
@@ -245,8 +259,99 @@ export function buildMentalReport(model: MentalModel) {
   ].join("\n");
 }
 
+export function buildMentalReport(model: MentalModel) {
+  const clean = (value: string) => stripEnd(value)
+    .replaceAll(
+      "内在承载、规则感和自主判断都偏强，习惯先在内部建立确定性，再决定是否向外行动",
+      "你习惯先把事情想明白，再决定要不要行动；方向一旦认定，通常不太容易半途而废",
+    )
+    .replaceAll(
+      "内部能力到外部成果之间存在出口瓶颈：知道、判断和承担往往先于表达、发布、销售与授权",
+      "你常常先想清楚、先把责任扛起来，却晚一点才把结果拿出去，也不太早让别人参与",
+    )
+    .replaceAll(
+      "用固定发布节奏、真实用户反馈和标准化授权，建立“判断—交付—反馈—修正”的外循环",
+      "固定拿出初版的时间，让真实用户来试，也把可以分工的部分交出去",
+    )
+    .replaceAll("模型一旦闭合", "一旦认定自己的思路已经完整")
+    .replaceAll("外部反证进入得较慢", "不太容易马上听进反对意见")
+    .replaceAll("外部反证", "不同意见")
+    .replaceAll("最小验证条件", "可以拿出去试的程度")
+    .replaceAll("把内部判断转成可交付的表达、产品与反馈循环", "把想法变成别人能看见、能使用、能给反馈的成果")
+    .replaceAll("结构置信度", "判断把握")
+    .replaceAll("成长杠杆", "更合适的做法")
+    .replaceAll("主要瓶颈", "最容易卡住的地方")
+    .replaceAll("核心资产", "最值得依靠的本事")
+    .replaceAll("行为假设", "观察线索")
+    .replaceAll("输入边界", "所用资料");
+  const topDimensions = [...model.dimensions]
+    .sort((a, b) => b.confidence - a.confidence)
+    .slice(0, 3);
+  const strengths = topDimensions.map((item, index) => {
+    const lead = index === 0 ? "你最靠前的一项本事" : index === 1 ? "第二项长处" : "第三项常被低估的能力";
+    return `**${lead}是${item.title}。**${clean(item.talent)}。它在${clean(item.trigger)}时容易走过头，变成${clean(item.shadow)}。一旦看到${item.observableSignals.slice(0, 2).map(clean).join("、")}这些信号，就${clean(item.matureActions[0] ?? "停下来找一次真实反馈")}。`;
+  }).join("\n\n");
+  const mainPattern = model.integratedPatterns[0];
+  const pattern = mainPattern
+    ? `压力一上来，你比较容易沿着“${mainPattern.pressureLoop.map(clean).join("，接着")}”往下走。生活里的样子可能是${mainPattern.realWorldScenes.slice(0, 3).map(clean).join("，也可能是")}。这条路不用靠硬忍来打断，先做${clean(mainPattern.integrationActions[0] ?? "把问题缩小到下一步能验证的动作")}。`
+    : `你需要留意的是${clean(model.structuralSynthesis.primaryBottleneck)}。发现自己迟迟不愿把结果交出去时，先找一个真实的人来验收。`;
+  const stage = model.currentStage
+    ? `现在处在${model.currentStage.ganZhi}大运。眼下这十年更像是在练${clean(model.currentStage.developmentalTask)}。如果一直沿用旧习惯，容易出现${clean(model.currentStage.riskIfAvoided)}；愿意换一种做法，则有机会得到${clean(model.currentStage.opportunityIfIntegrated)}。`
+    : "这次没有指定参考年份，所以这里只谈平时的性格和做事方式，不硬猜你眼下正经历什么。";
+  const sceneLeads = ["先看你怎样和自己相处", "再看工作和长期发展", "如果要负责项目或经营事情", "到了与人合作、带人的时候"];
+  const scenes = model.lifeDomains.slice(0, 4).map((item, index) =>
+    `**${sceneLeads[index]}。**${clean(item.coreJudgment)}。${index % 2 === 0 ? "你可以放心使用" : "这里最能帮到你的，是"}${item.advantages.slice(0, 2).map(clean).join("、")}。${index % 2 === 0 ? "但一忙起来，要留心" : "真正容易吃亏的地方，是"}${clean(item.failureModes[0] ?? "把责任越扛越多")}。`,
+  ).join("\n\n");
+  const actions = [...new Set([
+    ...topDimensions.map((item) => item.matureActions[0]),
+    ...model.decisionProtocol.map((item) => item.replacementAction),
+    ...(model.currentStage?.actions ?? []),
+  ].filter(Boolean))].slice(0, 5);
+
+  const draft = [
+    "# 个人性格与心智操作手册",
+    "",
+    "## 先说结论",
+    "",
+    `${clean(model.structuralSynthesis.coreConfiguration)}。事情一复杂，你往往能较早看出重点，也愿意把结果扛下来。${clean(model.structuralSynthesis.primaryAsset)}。`,
+    "",
+    `最容易卡住你的，是${clean(model.structuralSynthesis.primaryBottleneck)}。这通常不是懒，也不是能力不够，而是你在心里已经走了很远，现实中的试用、沟通和反馈却还没有跟上。对你更有用的做法是${clean(model.structuralSynthesis.growthLever)}。`,
+    "",
+    "## 你身上最稳的几股力量",
+    "",
+    strengths,
+    "",
+    "## 压力大时，你会怎样接管自己",
+    "",
+    pattern,
+    "",
+    "## 放进真实生活",
+    "",
+    scenes,
+    "",
+    "## 眼下这几年",
+    "",
+    stage,
+    "",
+    "## 接下来先做什么",
+    "",
+    actions.map((item, index) => `${index + 1}. ${clean(item)}。`).join("\n"),
+    "",
+    "别把这五件事同时变成新任务。先挑一件你这周就会遇到的，做完以后看结果有没有变化。",
+    "",
+    "## 为什么这么看",
+    "",
+    `命盘里与${topDimensions.map((item) => item.title).join("、")}有关的信号最集中，不同线索又指向同一条压力反应，所以把它们放在前面。这里没有使用职业、收入、感情经历或此前对话来补故事。`,
+    "",
+    `如果你在现实中长期表现得完全相反，就应降低对应判断的分量。${model.boundary}`,
+    "",
+  ].join("\n");
+  return finalizeWarmClassicalReport(draft, "mental");
+}
+
 export function buildAgentBrief(model: MentalModel) {
-  const topDimensions = [...model.dimensions].sort((a, b) => b.confidence - a.confidence).slice(0, 4);
+  const operatingSystem = model.selfOperatingSystem;
+  const primaryProtocols = operatingSystem.triggerProtocols.slice(0, 4);
   return [
     "# 智能体协作简报",
     "",
@@ -254,11 +359,11 @@ export function buildAgentBrief(model: MentalModel) {
     "",
     "## 核心驱动力",
     "",
-    bullets(model.coreDrives.slice(0, 3).map((drive) => `${drive.name}：${drive.expression}`)),
+    bullets(operatingSystem.coreAssets.map((asset) => `${asset.title}：${asset.value}`)),
     "",
-    "## 高置信工作假设",
+    "## 主要工作假设",
     "",
-    bullets(topDimensions.map((item) => `${item.title}：优势是${item.talent}；压力风险是${item.shadow}`)),
+    bullets(primaryProtocols.map((item) => `${item.title}：触发于${item.trigger}；自动反应是${item.automaticReaction}`)),
     "",
     "## 核心行为回路",
     "",
@@ -270,7 +375,7 @@ export function buildAgentBrief(model: MentalModel) {
     "",
     "## 与用户协作时",
     "",
-    bullets(topDimensions.flatMap((item) => item.matureActions.slice(0, 1))),
+    bullets(primaryProtocols.map((item) => item.replacementAction)),
     "",
     "## 当前阶段",
     "",
@@ -280,7 +385,7 @@ export function buildAgentBrief(model: MentalModel) {
     "",
     "## 决策提醒",
     "",
-    bullets(model.decisionProtocol.map((item) => item.replacementAction)),
+    bullets(operatingSystem.decisionRules.map((item) => item.replacementAction)),
     "",
     `校准状态：${model.calibration.status}。${model.calibration.guidance}`,
     "",
@@ -288,17 +393,17 @@ export function buildAgentBrief(model: MentalModel) {
 }
 
 export function buildWorkboardActionPlan(model: MentalModel) {
-  const topDimensions = [...model.dimensions].sort((a, b) => b.confidence - a.confidence).slice(0, 3);
+  const primaryProtocols = model.selfOperatingSystem.triggerProtocols.slice(0, 3);
   const stageActions = model.currentStage?.actions ?? [];
   const tasks: WorkboardAction[] = [
-    ...topDimensions.map((item, index) => ({
-      id: `mind-${item.id}-${index + 1}`,
+    ...primaryProtocols.map((item, index) => ({
+      id: `mind-${item.sourceDimensionId}-${index + 1}`,
       title: `训练：${item.title}`,
       trigger: item.trigger,
-      action: item.matureActions[0],
-      metric: `本周记录一次“${item.observableSignals[0]}”是否出现，以及是否执行替代动作。`,
+      action: item.replacementAction,
+      metric: item.reviewMetric,
       cadence: "weekly" as const,
-      sourceDimensionId: item.id,
+      sourceDimensionId: item.sourceDimensionId,
     })),
     ...stageActions.map((action, index) => ({
       id: `stage-action-${index + 1}`,
@@ -321,7 +426,7 @@ export function buildWorkboardActionPlan(model: MentalModel) {
     currentGoal: model.currentStage?.developmentalTask ?? "完成行为校准并选择当前最重要的成长任务。",
     currentStage: model.currentStage,
     tasks,
-    riskSignals: [...new Set(topDimensions.flatMap((item) => item.observableSignals))],
+    riskSignals: [...new Set(primaryProtocols.flatMap((item) => item.observableSignals))],
     reviewQuestions: [
       "本周期哪项证据修正了原先判断？",
       "哪次自动反应被成功替换成了成熟动作？",

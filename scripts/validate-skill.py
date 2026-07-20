@@ -31,11 +31,12 @@ if not entry_guide.exists():
 else:
     entry_text = entry_guide.read_text(encoding="utf-8")
     required_entries = [
-        "IP天赋觉醒",
+        "天赋与发展路径",
         "了解自己",
         "事业与创业",
         "感情与关系",
         "当前阶段与运势",
+        "我有一个具体决定",
         "专业命盘",
     ]
     for entry in required_entries:
@@ -43,9 +44,25 @@ else:
             errors.append(f"entry guide is missing: {entry}")
     if "直接回复数字" not in entry_text:
         errors.append("entry guide must support numeric continuation")
+    for track in ["个人IP／线上专家", "上班／组织职场", "线下创业／实体经营", "专业服务／自由职业", "混合路径／主业加副业"]:
+        if track not in entry_text:
+            errors.append(f"entry guide is missing career track: {track}")
+    for requirement in ["career-fit", "适合什么工作类型", "先完成排盘"]:
+        if requirement not in entry_text:
+            errors.append(f"entry guide is missing path-fit workflow: {requirement}")
 
 if "references/entry-and-continuation.md" not in text:
     errors.append("SKILL.md must route new cases through the entry guide")
+if "references/career-fit-workflow.md" not in text or "`career-fit`" not in text:
+    errors.append("SKILL.md must route path suitability questions through career-fit workflow")
+career_fit_guide = skill_dir / "references" / "career-fit-workflow.md"
+if not career_fit_guide.exists():
+    errors.append("career-fit-workflow.md is required")
+else:
+    career_fit_text = career_fit_guide.read_text(encoding="utf-8")
+    for requirement in ["未满18岁", "不得出现裸辞", "当下年龄能够执行"]:
+        if requirement not in career_fit_text:
+            errors.append(f"career fit workflow is missing age translation: {requirement}")
 if "每轮报告结束后" not in text:
     errors.append("SKILL.md must require continuation choices after each report")
 if "references/report-depth-contract.md" not in text:
@@ -54,7 +71,7 @@ if not depth_guide.exists():
     errors.append("report-depth-contract.md is required")
 else:
     depth_text = depth_guide.read_text(encoding="utf-8")
-    for requirement in ["3500–7500", "七维天赋全景", "agentBrief", "快速"]:
+    for requirement in ["深度不是字数", "一个结论只有一个家", "agentBrief", "快速"]:
         if requirement not in depth_text:
             errors.append(f"report depth contract is missing: {requirement}")
 
@@ -64,9 +81,11 @@ if not narrative_guide.exists():
     errors.append("narrative-style.md is required")
 else:
     narrative_text = narrative_guide.read_text(encoding="utf-8")
-    for requirement in ["温润半古文白话", "温柔不是回避问题", "冷诊断", "软回避"]:
+    for requirement in ["先让人看懂", "一条结论只有一个家", "底层硬门槛", "程序闸门", "局部追问", "narrative-answer"]:
         if requirement not in narrative_text:
             errors.append(f"narrative style contract is missing: {requirement}")
+if "`narrative-answer`" not in text or "--narrative-stdin true" not in text:
+    errors.append("SKILL.md must route follow-up answers through narrative-answer stdin")
 
 if not action_guide.exists():
     errors.append("user-action-guidance.md is required")
@@ -90,10 +109,12 @@ if not agent_config.exists():
     errors.append("agents/openai.yaml is required")
 else:
     agent_text = agent_config.read_text(encoding="utf-8")
-    if "先让我选择想了解的方向" not in agent_text:
+    if "先让我选择分析目标" not in agent_text or "现实路径" not in agent_text:
         errors.append("default prompt must start from user goal selection")
     if "完整报告深度" not in agent_text or "不要用简报替代" not in agent_text:
         errors.append("default prompt must request a full-depth report")
+    if "一遍就能看懂的温润白话" not in agent_text or "不用命理黑话和文言句式" not in agent_text:
+        errors.append("default prompt must enforce plain-language delivery")
 
 if errors:
     for error in errors:

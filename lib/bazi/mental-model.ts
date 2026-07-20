@@ -90,8 +90,51 @@ export interface MentalCalibrationSummary {
   unsupportedDimensionIds: MentalDimensionId[];
 }
 
+export interface MentalDecisionRule {
+  id: string;
+  trigger: string;
+  automaticReaction: string;
+  replacementAction: string;
+  reviewMetric: string;
+}
+
+export interface SelfOperatingSystem {
+  schemaVersion: "1.0.0";
+  identityStatement: string;
+  coreAssets: Array<{
+    id: string;
+    title: string;
+    value: string;
+    overuseCost: string;
+    evidence: string[];
+  }>;
+  defaultLoop: string[];
+  triggerProtocols: Array<{
+    id: string;
+    sourceDimensionId: MentalDimensionId;
+    title: string;
+    trigger: string;
+    automaticReaction: string;
+    observableSignals: string[];
+    replacementAction: string;
+    reviewMetric: string;
+    evidence: string[];
+  }>;
+  decisionRules: MentalDecisionRule[];
+  currentPriority: {
+    referencePeriod: string;
+    developmentalTask: string;
+    opportunity: string;
+    risk: string;
+    actions: string[];
+    evidence: string[];
+  } | null;
+  calibration: MentalCalibrationSummary;
+  boundary: string;
+}
+
 export interface MentalModel {
-  schemaVersion: "1.1.0";
+  schemaVersion: "1.2.0";
   principle: string;
   coreDrives: CoreDrive[];
   dimensions: MentalDimension[];
@@ -112,13 +155,7 @@ export interface MentalModel {
   lifeDomains: LifeDomainGuide[];
   stageTasks: MentalStageTask[];
   currentStage: MentalStageTask | null;
-  decisionProtocol: Array<{
-    id: string;
-    trigger: string;
-    automaticReaction: string;
-    replacementAction: string;
-    reviewMetric: string;
-  }>;
+  decisionProtocol: MentalDecisionRule[];
   scenarioPlaybooks: {
     withLeader: string[];
     withPeers: string[];
@@ -132,6 +169,7 @@ export interface MentalModel {
   calibration: MentalCalibrationSummary;
   falsifiers: string[];
   boundary: string;
+  selfOperatingSystem: SelfOperatingSystem;
 }
 
 const GROUPS = {
@@ -246,11 +284,57 @@ function stageTask(chart: BaziChart, period: BaziChart["yun"]["periods"][number]
   };
 }
 
+function buildSelfOperatingSystem(
+  model: Pick<
+    MentalModel,
+    "coreDrives" | "dimensions" | "structuralSynthesis" | "decisionProtocol" | "calibration" | "boundary"
+  >,
+  currentStage: MentalStageTask | null,
+): SelfOperatingSystem {
+  return {
+    schemaVersion: "1.0.0",
+    identityStatement: `${model.structuralSynthesis.primaryAsset}真正需要长期练习的是：${model.structuralSynthesis.growthLever}`,
+    coreAssets: model.coreDrives.slice(0, 3).map((drive) => ({
+      id: drive.id,
+      title: drive.name,
+      value: drive.expression,
+      overuseCost: drive.costWhenOverused,
+      evidence: drive.evidence,
+    })),
+    defaultLoop: model.structuralSynthesis.operatingLoop,
+    triggerProtocols: model.dimensions.map((item) => ({
+      id: `trigger-${item.id}`,
+      sourceDimensionId: item.id,
+      title: item.title,
+      trigger: item.trigger,
+      automaticReaction: item.shadow,
+      observableSignals: item.observableSignals,
+      replacementAction: item.matureActions[0],
+      reviewMetric: `观察“${item.observableSignals[0]}”是否出现，并记录是否执行了替代动作。`,
+      evidence: item.evidence,
+    })),
+    decisionRules: model.decisionProtocol,
+    currentPriority: currentStage
+      ? {
+          referencePeriod: `${currentStage.ganZhi}（${currentStage.startYear}—${currentStage.endYear}）`,
+          developmentalTask: currentStage.developmentalTask,
+          opportunity: currentStage.opportunityIfIntegrated,
+          risk: currentStage.riskIfAvoided,
+          actions: currentStage.actions,
+          evidence: currentStage.evidence,
+        }
+      : null,
+    calibration: model.calibration,
+    boundary: model.boundary,
+  };
+}
+
 export function selectMentalStage(model: MentalModel, referenceYear?: number): MentalModel {
   const currentStage = referenceYear === undefined
     ? null
     : model.stageTasks.find((stage) => referenceYear >= stage.startYear && referenceYear <= stage.endYear) ?? null;
-  return { ...model, currentStage };
+  const staged = { ...model, currentStage };
+  return { ...staged, selfOperatingSystem: buildSelfOperatingSystem(staged, currentStage) };
 }
 
 export function buildMentalModel(
@@ -606,8 +690,8 @@ export function buildMentalModel(
   ];
 
   const stageTasks = chart.yun.periods.map((period) => stageTask(chart, period));
-  const base: MentalModel = {
-    schemaVersion: "1.1.0",
+  const baseWithoutOperatingSystem: Omit<MentalModel, "selfOperatingSystem"> = {
+    schemaVersion: "1.2.0",
     principle: "把命盘当作先天行为假设，以现实反馈校准；区分天赋、压力阴影和成熟表达，不把倾向写成宿命或心理诊断。",
     coreDrives: driveCandidates,
     dimensions,
@@ -672,6 +756,10 @@ export function buildMentalModel(
       "若关系冲突极少涉及决定权、责任与长期安排，应重新检查夫妻宫关系的现实映射。",
     ],
     boundary: "该模型用于传统文化视角下的自我观察与行动设计，不是心理测评、人格诊断或医疗结论；真实行为、生活史与专业评估优先。",
+  };
+  const base: MentalModel = {
+    ...baseWithoutOperatingSystem,
+    selfOperatingSystem: buildSelfOperatingSystem(baseWithoutOperatingSystem, null),
   };
   return selectMentalStage(base, referenceYear);
 }
