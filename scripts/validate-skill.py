@@ -55,6 +55,14 @@ if "references/entry-and-continuation.md" not in text:
     errors.append("SKILL.md must route new cases through the entry guide")
 if "references/career-fit-workflow.md" not in text or "`career-fit`" not in text:
     errors.append("SKILL.md must route path suitability questions through career-fit workflow")
+career_fit_guide = skill_dir / "references" / "career-fit-workflow.md"
+if not career_fit_guide.exists():
+    errors.append("career-fit-workflow.md is required")
+else:
+    career_fit_text = career_fit_guide.read_text(encoding="utf-8")
+    for requirement in ["未满18岁", "不得出现裸辞", "当下年龄能够执行"]:
+        if requirement not in career_fit_text:
+            errors.append(f"career fit workflow is missing age translation: {requirement}")
 if "每轮报告结束后" not in text:
     errors.append("SKILL.md must require continuation choices after each report")
 if "references/report-depth-contract.md" not in text:
@@ -63,7 +71,7 @@ if not depth_guide.exists():
     errors.append("report-depth-contract.md is required")
 else:
     depth_text = depth_guide.read_text(encoding="utf-8")
-    for requirement in ["3500–7500", "七维天赋全景", "agentBrief", "快速"]:
+    for requirement in ["深度不是字数", "一个结论只有一个家", "agentBrief", "快速"]:
         if requirement not in depth_text:
             errors.append(f"report depth contract is missing: {requirement}")
 
@@ -73,7 +81,7 @@ if not narrative_guide.exists():
     errors.append("narrative-style.md is required")
 else:
     narrative_text = narrative_guide.read_text(encoding="utf-8")
-    for requirement in ["温润半古文白话", "温柔不是回避问题", "冷诊断", "软回避"]:
+    for requirement in ["接地气", "一条结论，只放在一个地方", "用户正文禁用词", "有人情味，不等于安慰"]:
         if requirement not in narrative_text:
             errors.append(f"narrative style contract is missing: {requirement}")
 

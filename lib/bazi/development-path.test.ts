@@ -68,5 +68,5 @@ test("只有选择IP路径时才生成IP应用", () => {
 
   assert.equal(bundle.profile.developmentPath.track, "ip");
   assert.ok(bundle.profile.ipApplication);
-  assert.match(bundle.fullReport, /个人IP应用/);
+  assert.match(bundle.fullReport, /如果做个人IP/);
 });

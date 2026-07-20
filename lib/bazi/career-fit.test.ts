@@ -48,3 +48,14 @@ test("工作类型同时输出自主度、复杂度、市场距离和领导方�
   assert.ok(assessment.workStyle.suitableWorkTypes.length >= 3);
   assert.doesNotMatch(JSON.stringify(assessment.currentWindow), /首次发布|真实用户/);
 });
+
+test("未成年人只谈学习与能力培养不套用成人创业话术", () => {
+  const assessment = buildCareerFitAssessment(fictionalModel(), { age: 13 });
+  const report = buildCareerFitReport(assessment);
+
+  assert.equal(assessment.lifeStage, "minor");
+  assert.match(report, /学习和成长|长出真本领|眼下最值得培养/);
+  assert.doesNotMatch(report, /上班／组织职场|专业服务／自由职业|线下创业／实体经营/);
+  assert.doesNotMatch(report, /裸辞|借钱|回款|客户来源|第二负责人|接班断层/);
+  assert.match(assessment.boundary, /不是给孩子提前定职业/);
+});

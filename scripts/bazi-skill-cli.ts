@@ -342,7 +342,10 @@ function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-chec
   }
   if (mode === "career-fit") {
     if (referenceYear === undefined) throw new Error("--reference-year is required for career-fit");
-    const careerFit = buildCareerFitAssessment(selectMentalStage(mentalModel, referenceYear));
+    const careerFit = buildCareerFitAssessment(
+      selectMentalStage(mentalModel, referenceYear),
+      { age: referenceYear - chart.input.birth.year },
+    );
     return {
       mode,
       careerFit,
@@ -365,6 +368,7 @@ function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-chec
         parseIpRealityInput(args.get("ip-input")),
         args.get("subject-id") ?? "anonymous-subject",
         careerTrack,
+        referenceYear - chart.input.birth.year,
       ),
       disclaimer: analysis.disclaimer,
     };

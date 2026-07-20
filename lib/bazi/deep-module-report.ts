@@ -246,65 +246,76 @@ export function buildDeepModuleReport(
   const domains = config.domainIds.map((id) => domainById(model, id));
   const patterns = model.integratedPatterns
     .filter((item) => module !== "health" || item.id === "pattern-control-load")
-    .slice(0, module === "personality" ? 4 : 3);
+    .slice(0, 2);
   const actions = buildActionPlan(model, dimensions, domains);
   const realityCalibrationUsed = model.calibration.answered > 0;
+  const clean = (value: string) => value
+    .trim()
+    .replace(/[。；，、：.!?！？]+$/u, "")
+    .replaceAll(
+      "内部能力到外部成果之间存在出口瓶颈：知道、判断和承担往往先于表达、发布、销售与授权",
+      "你常常先想清楚、先把责任扛起来，却晚一点才把结果拿出去，也不太早让别人参与",
+    )
+    .replaceAll("模型一旦闭合", "一旦认定自己的思路已经完整")
+    .replaceAll("外部反证进入得较慢", "不太容易马上听进反对意见")
+    .replaceAll("结构置信度", "判断把握")
+    .replaceAll("成长杠杆", "更合适的做法")
+    .replaceAll("结构依据", "为什么这么看")
+    .replaceAll("行为假设", "观察线索")
+    .replaceAll("输入边界", "所用资料");
+  const dimensionStory = dimensions.slice(0, 3).map((item, index) => {
+    const lead = index === 0 ? "最明显的一面" : index === 1 ? "另一面" : "还有一个容易被忽略的地方";
+    return `**${lead}是${item.title}。**${clean(item.talent)}。在${clean(item.trigger)}时，这项长处容易用过头，表现为${clean(item.shadow)}。看到${item.observableSignals.slice(0, 2).map(clean).join("、")}这些信号，就${clean(item.matureActions[0] ?? "暂停一下，找现实反馈再继续")}。`;
+  }).join("\n\n");
+  const patternStory = patterns.map((item) =>
+    `你可能会从“${item.pressureLoop.map(clean).join("，接着")}”一路走下去。生活里常见的画面是${item.realWorldScenes.slice(0, 2).map(clean).join("，或者")}。打断它不靠硬忍，先做${clean(item.integrationActions[0] ?? "把问题缩小到下一步能验证的动作")}。`,
+  ).join("\n\n");
+  const domainStory = domains.map((item) =>
+    `放到**${item.title}**里，${clean(item.coreJudgment)}。你可以借力的地方是${item.advantages.slice(0, 2).map(clean).join("、")}；最该防的是${clean(item.failureModes[0] ?? "责任越扛越多，却没有及时检查结果")}。实际做事时，把${item.operatingRules.slice(0, 2).map(clean).join("、")}提前说清，会省掉很多内耗。`,
+  ).join("\n\n");
+  const stageStory = developmentPath?.currentStage
+    ? `现在这段路上，最该完成的是${clean(developmentPath.currentStage.developmentalTask)}。做到了，比较容易出现${clean(developmentPath.currentStage.opportunity)}；一直拖着不改，代价会是${clean(developmentPath.currentStage.risk)}。`
+    : model.currentStage
+      ? `现在处在${model.currentStage.ganZhi}大运。眼下最该完成的是${clean(model.currentStage.developmentalTask)}。这十年管的是方向，某一年的具体动静还要另看流年。`
+      : "这次没有指定参考年份，所以这里只谈平时的做事习惯，不硬猜你眼下正经历什么。";
+  const pathStory = developmentPath
+    ? `你选择继续看的道路是**${developmentPath.label}**。${clean(developmentPath.positioning)}。这条路上最要紧的不是证明自己适合，而是先回答：${developmentPath.realityQuestions.slice(0, 2).map(clean).join("；")}。`
+    : "";
   const report = [
     `# ${title}`,
     "",
-    "> 输入边界：本报告只使用已确认命盘生成的原局结构、心智模型与指定年份所在大运。没有读取职业、收入、产品、婚恋经历或此前对话事实；如果以后加入现实校准，会单独标注，不会回写命盘。",
+    "## 先说结论",
     "",
-    "## 核心结论",
+    `${clean(config.purpose)}。${clean(domains[0].coreJudgment)}。你的长处是${clean(config.advantageFrame)}；最容易吃亏的地方是${clean(config.riskFrame)}。`,
     "",
-    `${config.purpose} ${domains[0].coreJudgment}`,
+    "## 平时可能怎么表现",
     "",
-    `${config.advantageFrame} ${config.riskFrame} ${config.actionFrame}`,
+    dimensionStory,
     "",
-    "## 为什么会形成这种模式",
+    "## 最容易卡住的那一段",
     "",
-    `${model.structuralSynthesis.coreConfiguration} ${model.structuralSynthesis.primaryAsset} 真正的瓶颈是${model.structuralSynthesis.primaryBottleneck} 因此最重要的成长杠杆是${model.structuralSynthesis.growthLever}`,
+    patternStory,
     "",
-    `结构依据为${sentence(model.structuralSynthesis.evidenceChain)}这些是命盘生成的行为假设，不等同于已经发生的现实事实。`,
+    "## 放进现实生活",
     "",
-    "## 关键心智维度",
+    domainStory,
     "",
-    ...dimensions.map(dimensionParagraph),
-    "## 跨维度行为回路",
+    "## 眼下这几年",
     "",
-    ...patterns.flatMap((item) => [
-      `### ${item.title}`,
-      "",
-      `${item.structuralChain} 健康状态下，${item.healthyExpression}；压力增大时，容易沿着“${item.pressureLoop.join(" → ")}”循环。现实中可以观察${sentence(item.realWorldScenes)}打断位置是${sentence(item.integrationActions)}`,
-      "",
-    ]),
-    "## 落到现实场景",
+    stageStory,
     "",
-    ...domains.map(domainParagraph),
-    "## 当前大运中的阶段任务",
-    "",
-    stageParagraph(model, config, developmentPath),
-    "",
-    ...(developmentPath
-      ? [
-          "## 用户选择的发展路径",
-          "",
-          buildDevelopmentPathReport(developmentPath),
-          "",
-        ]
-      : []),
-    "## 接下来90天可以直接执行",
+    ...(pathStory ? ["## 你选的这条路", "", pathStory, ""] : []),
+    "## 接下来三个月",
     "",
     actions.map((action, index) => `${index + 1}. ${action}`).join("\n"),
     "",
-    "## 决策协议",
+    "这些动作不用一起做。先选一个最贴近眼前问题的，做完看结果，再决定是否继续。",
     "",
-    ...model.decisionProtocol.flatMap((item) => [
-      `当${item.trigger.replace(/[。]+$/u, "")}时，默认反应可能是${item.automaticReaction.replace(/[。]+$/u, "")}。替代动作是${item.replacementAction}复盘只检查：${item.reviewMetric}`,
-      "",
-    ]),
-    "## 使用边界",
+    "## 为什么这么看",
     "",
-    "本报告是传统命理结构生成的行为假设，不是心理、医疗、职业、法律或投资诊断。涉及健康、法律、投资和重大财务事项时，应结合现实数据与专业意见；用户明确反馈优先于模型推断。",
+    `命盘里与${dimensions.map((item) => item.title).join("、")}有关的信号较集中，几条线索又同时落到${domains.map((item) => item.title).join("、")}这些现实场景，所以形成上面的判断。这份分析只用了已确认命盘${model.currentStage ? "和指定年份所在大运" : ""}，没有读取职业、收入、产品、婚恋经历或此前对话。`,
+    "",
+    `如果现实中的你长期没有出现上述画面，就应降低相应判断的分量。${module === "health" ? "身体不适要以检查和医生意见为准。" : ""}命盘提供的是观察自己的角度，不替你作重大决定。`,
     "",
   ].join("\n");
 
