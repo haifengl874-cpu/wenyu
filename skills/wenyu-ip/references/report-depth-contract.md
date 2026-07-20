@@ -42,7 +42,7 @@
 
 ## 程序输出规则
 
-调用 `awakening-report`、`mind-profile`、`ip-profile` 或 `deep-module` 后，优先使用相应 `fullReport`，但输出前必须执行叙事检查：
+调用 `awakening-report`、`mind-profile`、`ip-profile` 或 `deep-module` 后，以相应 `fullReport` 作为事实原稿，但不得原样粘贴。输出前必须按温润古意白话完成叙事改写，并执行以下检查：
 
 - 删除内部字段名和无必要分数；
 - 合并语义重复的段落；
