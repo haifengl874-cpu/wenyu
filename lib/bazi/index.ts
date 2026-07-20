@@ -33,6 +33,8 @@ export { buildCareerFitAssessment, buildCareerFitReport } from "./career-fit";
 export type { CareerFitAssessment, CareerFitItem } from "./career-fit";
 export { buildAgentBrief, buildMentalProfileBundle, buildMentalReport, buildWorkboardActionPlan } from "./mental-model-export";
 export type { MentalProfileBundle, WorkboardAction } from "./mental-model-export";
+export { auditWarmClassicalNarrative, finalizeWarmClassicalReport } from "./narrative-renderer";
+export type { NarrativeAudit, NarrativeKind } from "./narrative-renderer";
 export { buildIpAgentBrief, buildIpProfile, buildIpProfileBundle, buildIpReport, parseIpRealityInput } from "./ip-profile";
 export type {
   IpArchetypeId,

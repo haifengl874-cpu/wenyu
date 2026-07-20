@@ -1,4 +1,5 @@
 import type { IntegratedMentalPattern, LifeDomainGuide, MentalDimension, MentalModel } from "./mental-model";
+import { finalizeWarmClassicalReport } from "./narrative-renderer";
 
 export interface WorkboardAction {
   id: string;
@@ -307,7 +308,7 @@ export function buildMentalReport(model: MentalModel) {
     ...(model.currentStage?.actions ?? []),
   ].filter(Boolean))].slice(0, 5);
 
-  return [
+  const draft = [
     "# 个人性格与心智操作手册",
     "",
     "## 先说结论",
@@ -345,6 +346,7 @@ export function buildMentalReport(model: MentalModel) {
     `如果你在现实中长期表现得完全相反，就应降低对应判断的分量。${model.boundary}`,
     "",
   ].join("\n");
+  return finalizeWarmClassicalReport(draft, "mental");
 }
 
 export function buildAgentBrief(model: MentalModel) {

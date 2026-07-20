@@ -42,11 +42,11 @@
 
 ## 程序输出规则
 
-调用 `awakening-report`、`mind-profile`、`ip-profile` 或 `deep-module` 后，以相应 `fullReport` 作为事实原稿，但不得原样粘贴。输出前必须按温润古意白话完成叙事改写，并执行以下检查：
+调用 `awakening-report`、`mind-profile`、`ip-profile` 或 `deep-module` 后，以相应 `fullReport` 作为正式正文直接交付。官方构建器已经统一完成温润古意成文与叙事审计；不要让不同智能体再次自由改写。交付前只确认：
 
 - 删除内部字段名和无必要分数；
-- 合并语义重复的段落；
-- 把抽象判断改写成现实场景；
+- 程序风格闸门已经通过；
+- 正文没有因为平台截断而残缺；
 - 不把 `agentBrief` 当用户报告；
 - 不因平台篇幅限制悄悄删成只有结论的摘要。
 

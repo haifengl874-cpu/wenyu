@@ -23,9 +23,9 @@ test("用户选择IP时觉醒报告整合天赋心智阶段决策与IP应用", (
   assert.ok(["探索期", "积累期", "突破期", "兑现期", "调整期"].includes(bundle.profile.timing.phase));
   assert.ok(bundle.profile.mentalModel.decisionProtocol.length >= 3);
   assert.ok(bundle.profile.ipApplication?.primaryArchetype.name);
-  assert.match(bundle.fullReport, /你靠什么把事情做成/);
-  assert.match(bundle.fullReport, /最容易在哪一步卡住/);
-  assert.match(bundle.fullReport, /眼下这几年/);
+  assert.match(bundle.fullReport, /你凭什么立身成事/);
+  assert.match(bundle.fullReport, /最容易绊住你的地方/);
+  assert.match(bundle.fullReport, /行至此运/);
   assert.match(bundle.fullReport, /如果做个人IP/);
 });
 
@@ -112,14 +112,14 @@ test("完整觉醒报告满足深度契约而不是用智能体简报替代", ()
   assert.ok(bundle.fullReport.length >= bundle.reportContract.minimumChineseCharacters);
   assert.ok(bundle.fullReport.length > bundle.agentBrief.length * 5);
   for (const heading of [
-    "先说结论",
-    "你靠什么把事情做成",
-    "最容易在哪一步卡住",
-    "眼下这几年",
-    "怎样工作",
-    "接下来三个月",
-    "为什么这么看",
-    "还可以继续看",
+    "先看此命",
+    "你凭什么立身成事",
+    "最容易绊住你的地方",
+    "行至此运",
+    "事业宜往何处",
+    "眼下可落下的几步",
+    "此断从何而来",
+    "若要再往深处看",
   ]) {
     assert.match(bundle.fullReport, new RegExp(heading));
   }

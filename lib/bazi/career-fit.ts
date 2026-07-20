@@ -1,5 +1,6 @@
 import type { MentalModel } from "./mental-model";
 import type { DevelopmentTrack } from "./development-path";
+import { finalizeWarmClassicalReport } from "./narrative-renderer";
 
 type AssessedTrack = Exclude<DevelopmentTrack, "undecided">;
 type DriveId = "drive-mastery" | "drive-autonomy" | "drive-impact" | "drive-expression" | "drive-value";
@@ -356,7 +357,7 @@ export function buildCareerFitReport(assessment: CareerFitAssessment) {
         + `   决定之前先问自己：${item.realityGates.join("")}`;
     })
     .join("\n\n");
-  return [
+  const draft = [
     assessment.lifeStage === "minor" ? "# 他更适合怎样学习和成长" : "# 你更适合怎样工作",
     "",
     assessment.lifeStage === "minor"
@@ -394,4 +395,5 @@ export function buildCareerFitReport(assessment: CareerFitAssessment) {
     assessment.boundary,
     "",
   ].join("\n");
+  return finalizeWarmClassicalReport(draft, "career");
 }

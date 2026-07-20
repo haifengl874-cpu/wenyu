@@ -9,6 +9,7 @@ import {
 import { buildCareerFitAssessment, type CareerFitAssessment } from "./career-fit";
 import { selectMentalStage } from "./mental-model";
 import type { MentalDimension, MentalModel } from "./mental-model";
+import { finalizeWarmClassicalReport } from "./narrative-renderer";
 
 export type AwakeningPhase = "探索期" | "积累期" | "突破期" | "兑现期" | "调整期";
 
@@ -669,7 +670,7 @@ export function buildAwakeningProfileBundle(
       intendedUse: "供用户本人及经授权的智能体进行自我观察、阶段判断、决策复盘与所选发展路径评估。",
     },
     profile,
-    fullReport: buildReport(profile),
+    fullReport: finalizeWarmClassicalReport(buildReport(profile), "awakening"),
     agentBrief: [
       developmentTrack === "ip" ? "# IP天赋觉醒智能体简报" : "# 天赋与发展路径智能体简报",
       `主阶段：${timing.phase}；辅阶段：${timing.secondaryPhase}；过渡状态：${timing.transition.active ? "是" : "否"}；大运：${timing.daYun.ganZhi}；参考年：${referenceYear}。`,

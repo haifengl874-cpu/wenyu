@@ -81,7 +81,7 @@ if not narrative_guide.exists():
     errors.append("narrative-style.md is required")
 else:
     narrative_text = narrative_guide.read_text(encoding="utf-8")
-    for requirement in ["温润古意白话", "一条结论，只有一处归宿", "用户正文禁用词", "程序原稿不得直接交付"]:
+    for requirement in ["温润古意白话", "一条结论，只有一处归宿", "用户正文禁用词", "统一渲染器是交付闸门"]:
         if requirement not in narrative_text:
             errors.append(f"narrative style contract is missing: {requirement}")
 

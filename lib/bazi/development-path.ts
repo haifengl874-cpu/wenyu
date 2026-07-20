@@ -1,4 +1,5 @@
 import type { LifeDomainGuide, MentalDimension, MentalDimensionId, MentalModel } from "./mental-model";
+import { finalizeWarmClassicalReport } from "./narrative-renderer";
 
 export type DevelopmentTrack =
   | "ip"
@@ -273,7 +274,7 @@ export function buildDevelopmentPathProfile(
 
 export function buildDevelopmentPathReport(profile: DevelopmentPathProfile) {
   if (profile.userChoiceRequired) {
-    return [
+    const draft = [
       "# 发展路径选择",
       "",
       "你尚未指定现实发展路径，因此系统不会默认把事业解释成个人IP，也不会擅自断定你应该上班或创业。",
@@ -285,10 +286,11 @@ export function buildDevelopmentPathReport(profile: DevelopmentPathProfile) {
       "如果仍不确定，可以先选“混合路径”，或分别做90天低成本验证。路径由现实意愿和资源决定，命盘只负责说明每条路上的优势、盲点和行动边界。",
       "",
     ].join("\n");
+    return finalizeWarmClassicalReport(draft, "career");
   }
 
   const stage = profile.currentStage;
-  return [
+  const draft = [
     `# ${profile.label}发展评估`,
     "",
     `> 本报告采用用户明确选择的“${profile.label}”作为现实场景，不从命盘猜职业，也不会把其他路径的成功逻辑硬套进来。`,
@@ -328,4 +330,5 @@ export function buildDevelopmentPathReport(profile: DevelopmentPathProfile) {
     profile.boundary,
     "",
   ].join("\n");
+  return finalizeWarmClassicalReport(draft, "career");
 }

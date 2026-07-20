@@ -5,6 +5,7 @@ import type {
   MentalModel,
   SelfOperatingSystem,
 } from "./mental-model";
+import { finalizeWarmClassicalReport } from "./narrative-renderer";
 
 export type DecisionDomain =
   | "career"
@@ -226,7 +227,10 @@ export function buildDecisionSupport(model: MentalModel, input: DecisionSupportI
       "这项选择是在放大我的优势，还是在放大压力下的自动反应？",
       "如果不允许一次押上全部资源，我会怎样设计第一步？",
     ],
-    fullReport: buildReport(model, { ...input, question }, dimensions, guide, optionAudits),
+    fullReport: finalizeWarmClassicalReport(
+      buildReport(model, { ...input, question }, dimensions, guide, optionAudits),
+      "decision",
+    ),
     boundary: "该结果用于自我观察和决策过程设计，不替代医疗、心理、法律、投资或其他专业判断，也不替用户作出最终选择。",
   };
 }

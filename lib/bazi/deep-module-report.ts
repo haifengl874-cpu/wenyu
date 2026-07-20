@@ -5,6 +5,7 @@ import {
   type DevelopmentPathProfile,
   type DevelopmentTrack,
 } from "./development-path";
+import { finalizeWarmClassicalReport } from "./narrative-renderer";
 
 export type DeepModuleId =
   | "personality"
@@ -346,7 +347,7 @@ export function buildDeepModuleReport(
       containsIdentity: false,
       containsConversationFacts: false,
     },
-    fullReport: report,
+    fullReport: finalizeWarmClassicalReport(report, "deep-module"),
     suggestedNextModules: MODULE_ORDER
       .filter((id) => id !== module)
       .slice(0, 3)
