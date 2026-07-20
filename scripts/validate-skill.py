@@ -81,7 +81,7 @@ if not narrative_guide.exists():
     errors.append("narrative-style.md is required")
 else:
     narrative_text = narrative_guide.read_text(encoding="utf-8")
-    for requirement in ["温润古意白话", "一条结论，只有一处归宿", "用户正文禁用词", "统一渲染器是交付闸门", "追问式回答不得旁路", "narrative-answer"]:
+    for requirement in ["先让人看懂", "一条结论只有一个家", "底层硬门槛", "程序闸门", "局部追问", "narrative-answer"]:
         if requirement not in narrative_text:
             errors.append(f"narrative style contract is missing: {requirement}")
 if "`narrative-answer`" not in text or "--narrative-stdin true" not in text:
@@ -113,6 +113,8 @@ else:
         errors.append("default prompt must start from user goal selection")
     if "完整报告深度" not in agent_text or "不要用简报替代" not in agent_text:
         errors.append("default prompt must request a full-depth report")
+    if "一遍就能看懂的温润白话" not in agent_text or "不用命理黑话和文言句式" not in agent_text:
+        errors.append("default prompt must enforce plain-language delivery")
 
 if errors:
     for error in errors:

@@ -42,7 +42,7 @@
 
 ## 程序输出规则
 
-调用 `awakening-report`、`mind-profile`、`ip-profile` 或 `deep-module` 后，以相应 `fullReport` 作为正式正文直接交付。官方构建器已经统一完成温润古意成文与叙事审计；不要让不同智能体再次自由改写。交付前只确认：
+调用 `awakening-report`、`mind-profile`、`ip-profile` 或 `deep-module` 后，以相应 `fullReport` 作为正式正文直接交付。官方构建器已经统一完成温润白话成文与可读性审计；不要让不同智能体再次自由改写。交付前只确认：
 
 - 删除内部字段名和无必要分数；
 - 程序风格闸门已经通过；

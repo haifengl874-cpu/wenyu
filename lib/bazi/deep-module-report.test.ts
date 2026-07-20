@@ -41,9 +41,9 @@ test("七个深度模块全部由同一纯命盘接口生成且标题互不重�
     );
     assert.equal(bundle.basis.realityCalibrationUsed, false);
     assert.equal(bundle.privacy.containsConversationFacts, false);
-    assert.match(bundle.fullReport, /先看此命/);
-    assert.match(bundle.fullReport, /未曾借用职业、收入/);
-    assert.match(bundle.fullReport, /眼下可落下的几步/);
+    assert.match(bundle.fullReport, /先说结论/);
+    assert.match(bundle.fullReport, /没有读取职业、收入/);
+    assert.match(bundle.fullReport, /接下来可以做什么/);
     assert.doesNotMatch(bundle.fullReport, /结构置信度|成长杠杆|行为假设|输入边界|决策协议/);
     const sentences = bundle.fullReport
       .split(/[。！？\n]/u)

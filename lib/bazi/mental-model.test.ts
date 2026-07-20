@@ -86,12 +86,12 @@ test("心智档案导出包含长报告、智能体简报和Workboard计划且�
   const model = selectMentalStage(analysis.mentalModel, stage.startYear);
   const bundle = buildMentalProfileBundle(model, "anonymous-case");
   assert.match(bundle.fullReport, /个人性格与心智操作手册/);
-  assert.match(bundle.fullReport, /先看此命/);
-  assert.match(bundle.fullReport, /你身上几股安稳的力量/);
-  assert.match(bundle.fullReport, /风紧之时/);
-  assert.match(bundle.fullReport, /落到人间日用/);
-  assert.match(bundle.fullReport, /行至此运/);
-  assert.match(bundle.fullReport, /眼下可先做什么/);
+  assert.match(bundle.fullReport, /先说结论/);
+  assert.match(bundle.fullReport, /你身上最稳的几股力量/);
+  assert.match(bundle.fullReport, /压力大时/);
+  assert.match(bundle.fullReport, /放进真实生活/);
+  assert.match(bundle.fullReport, /眼下这几年/);
+  assert.match(bundle.fullReport, /接下来可以做什么/);
   assert.doesNotMatch(bundle.fullReport, /结构置信度|成长杠杆|行为假设|输入边界|个人操作系统|行为循环/);
   assert.match(bundle.agentBrief, /智能体协作简报/);
   assert.ok(bundle.actionPlan.tasks.length >= 5);

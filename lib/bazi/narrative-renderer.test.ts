@@ -18,7 +18,7 @@ const KINDS: NarrativeKind[] = [
   "decision",
 ];
 
-test("六类正式报告都经过同一套温润古意成文闸门", () => {
+test("六类正式报告都经过同一套温润白话成文闸门", () => {
   for (const kind of KINDS) {
     const report = finalizeWarmClassicalReport(
       [
@@ -37,10 +37,9 @@ test("六类正式报告都经过同一套温润古意成文闸门", () => {
     );
     const audit = auditWarmClassicalNarrative(report);
     assert.equal(audit.valid, true);
-    assert.match(report, /此篇/);
-    assert.match(report, /落脚|人间日用/);
-    assert.match(report, /## 先看此命/);
-    assert.match(report, /## 此断从何而来/);
+    assert.match(report, /现实|生活|辛苦/);
+    assert.match(report, /## 先说结论/);
+    assert.match(report, /## 为什么这样判断/);
     assert.doesNotMatch(report, /结构共振/);
     assert.equal(
       report.match(/同一句较长的现实提醒，只应当在整份报告里出现一次/g)?.length,
@@ -68,8 +67,8 @@ test("风格审计能识别学术腔、温度不足与重复句", () => {
 test("单问题追问由主断、成全、代价、现实画面与化解方式统一成文", () => {
   const result = buildFollowUpNarrative({
     kind: "natal",
-    title: "此命最大的难处",
-    verdict: "最大的难处，是心中成局常常早于手上成事",
+    title: "这张命盘最大的难处",
+    verdict: "最大的难处，是心里常常已经想得很完整，手上的行动却慢了一步",
     strength: "你看问题不慢，也肯把难事扛在自己肩上；方向一旦认定，往往能比旁人多守一程",
     cost: "这份认真若用得太满，便容易把准备当成行动，把亲自照看当成负责",
     manifestations: [
@@ -82,16 +81,30 @@ test("单问题追问由主断、成全、代价、现实画面与化解方式�
       "表达与现实交换之气藏而未透，须待岁运疏开",
     ],
     boundary: "若现实中的你总能很早交付、自然分工，这句话便不必看得太重",
-    nextSteps: ["继续看这处病灶在当前大运如何转化", "继续看它怎样影响事业与财富"],
+    nextSteps: ["继续看这个问题在当前大运里怎样变化", "继续看它怎样影响事业与财富"],
   });
   assert.equal(result.audit.valid, true);
-  assert.match(result.fullReport, /看一张命，不怕有病/);
-  assert.match(result.fullReport, /先把话说明白/);
-  assert.match(result.fullReport, /落到日常/);
-  assert.match(result.fullReport, /若要让这股力量真正为你所用/);
-  assert.match(result.fullReport, /此断从何而来/);
+  assert.match(result.fullReport, /这里不绕弯/);
+  assert.match(result.fullReport, /先说结论/);
+  assert.match(result.fullReport, /放到生活里/);
+  assert.match(result.fullReport, /更合适的做法/);
+  assert.match(result.fullReport, /为什么这样判断/);
   assert.equal(result.audit.bulletLineCount, 2);
   assert.ok(result.audit.technicalTermsPerThousand <= 18);
+});
+
+test("追问输入的正文栏位不能夹带命理术语和晦涩词", () => {
+  assert.throws(() => buildFollowUpNarrative({
+    kind: "natal",
+    title: "最大问题",
+    verdict: "印比壅滞，需要食伤疏泄",
+    strength: "做事认真",
+    cost: "容易累",
+    manifestations: ["反复修改"],
+    remedy: "早点交出第一版",
+    basis: ["月令同气，印星偏重"],
+    boundary: "如果一直不是这样，就降低判断分量",
+  }), /plain-language fields contain professional terms/);
 });
 
 test("单问题风格闸门拒绝清单化和术语过密的讲义式回答", () => {
