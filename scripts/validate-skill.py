@@ -81,9 +81,11 @@ if not narrative_guide.exists():
     errors.append("narrative-style.md is required")
 else:
     narrative_text = narrative_guide.read_text(encoding="utf-8")
-    for requirement in ["温润古意白话", "一条结论，只有一处归宿", "用户正文禁用词", "统一渲染器是交付闸门"]:
+    for requirement in ["温润古意白话", "一条结论，只有一处归宿", "用户正文禁用词", "统一渲染器是交付闸门", "追问式回答不得旁路", "narrative-answer"]:
         if requirement not in narrative_text:
             errors.append(f"narrative style contract is missing: {requirement}")
+if "`narrative-answer`" not in text or "--narrative-stdin true" not in text:
+    errors.append("SKILL.md must route follow-up answers through narrative-answer stdin")
 
 if not action_guide.exists():
     errors.append("user-action-guidance.md is required")

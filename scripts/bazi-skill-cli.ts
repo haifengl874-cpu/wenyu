@@ -15,6 +15,7 @@ import {
   buildPlainFlowNarrative,
   buildPresentationPolicy,
   buildPureBlindValidation,
+  buildFollowUpNarrative,
   calculateBazi,
   calibrateBenchmarkRules,
   calibrateDomains,
@@ -48,11 +49,12 @@ import type {
   DeepModuleId,
   DecisionDomain,
   DevelopmentTrack,
+  FollowUpNarrativeInput,
   YearBoundary,
   ZiHourRule,
 } from "../lib/bazi";
 
-type Mode = "preflight" | "chart" | "validation" | "blind-validation" | "marriage-relations" | "marriage-timing" | "overview" | "career-fit" | "awakening-report" | "mind-profile" | "ip-profile" | "deep-module" | "decision-support" | "flow" | "money-check" | "rules" | "benchmark-check" | "benchmark-calibrate";
+type Mode = "preflight" | "chart" | "validation" | "blind-validation" | "marriage-relations" | "marriage-timing" | "overview" | "career-fit" | "awakening-report" | "mind-profile" | "ip-profile" | "deep-module" | "decision-support" | "flow" | "narrative-answer" | "money-check" | "rules" | "benchmark-check" | "benchmark-calibrate";
 
 function argsMap() {
   const values = process.argv.slice(2);
@@ -183,6 +185,21 @@ function runRules(args: Map<string, string>) {
   };
 }
 
+function runNarrativeAnswer(args: Map<string, string>) {
+  const encoded = args.get("narrative-base64");
+  const raw = args.get("narrative-stdin") === "true"
+    ? readFileSync(0, "utf8")
+    : encoded
+      ? Buffer.from(encoded, "base64").toString("utf8")
+      : "";
+  if (!raw.trim()) throw new Error("narrative-answer requires --narrative-stdin true or --narrative-base64");
+  const input = JSON.parse(raw) as FollowUpNarrativeInput;
+  return {
+    mode: "narrative-answer",
+    ...buildFollowUpNarrative(input),
+  };
+}
+
 function readBenchmarkDataset(args: Map<string, string>) {
   return JSON.parse(readFileSync(required(args, "benchmark-file"), "utf8")) as BenchmarkDataset;
 }
@@ -207,7 +224,7 @@ function runBenchmarkCalibrate(args: Map<string, string>) {
   };
 }
 
-function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-check" | "rules" | "benchmark-check" | "benchmark-calibrate">) {
+function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "narrative-answer" | "money-check" | "rules" | "benchmark-check" | "benchmark-calibrate">) {
   const audience = assertOneOf(args.get("audience") ?? "professional", ["beginner", "professional"] as const, "--audience") as AnalysisAudience;
   const birthAccuracy = assertOneOf(args.get("birth-accuracy") ?? "exact", ["exact", "approximate"] as const, "--birth-accuracy") as BirthAccuracy;
   const gender = required(args, "gender");
@@ -460,9 +477,11 @@ function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-chec
 
 try {
   const args = argsMap();
-  const mode = assertOneOf(args.get("mode") ?? "chart", ["preflight", "chart", "validation", "blind-validation", "marriage-relations", "marriage-timing", "overview", "career-fit", "awakening-report", "mind-profile", "ip-profile", "deep-module", "decision-support", "flow", "money-check", "rules", "benchmark-check", "benchmark-calibrate"] as const, "--mode") as Mode;
+  const mode = assertOneOf(args.get("mode") ?? "chart", ["preflight", "chart", "validation", "blind-validation", "marriage-relations", "marriage-timing", "overview", "career-fit", "awakening-report", "mind-profile", "ip-profile", "deep-module", "decision-support", "flow", "narrative-answer", "money-check", "rules", "benchmark-check", "benchmark-calibrate"] as const, "--mode") as Mode;
   const output = mode === "money-check"
     ? runMoneyCheck(args)
+    : mode === "narrative-answer"
+      ? runNarrativeAnswer(args)
     : mode === "rules"
       ? runRules(args)
       : mode === "benchmark-check"

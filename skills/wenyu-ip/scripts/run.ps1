@@ -35,5 +35,11 @@ if (-not (Test-Path -LiteralPath $runner)) {
 }
 
 $node = (Get-Command node -ErrorAction Stop).Source
-& $node $runner $script @args
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$pipelineInput = @($input)
+if ($pipelineInput.Count -gt 0) {
+  ($pipelineInput -join [Environment]::NewLine) | & $node $runner $script @args
+} else {
+  & $node $runner $script @args
+}
 exit $LASTEXITCODE

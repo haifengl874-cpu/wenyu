@@ -6,6 +6,18 @@ export type NarrativeKind =
   | "ip"
   | "decision";
 
+export type FollowUpNarrativeKind =
+  | "natal"
+  | "da-yun"
+  | "flow-year"
+  | "wealth"
+  | "relationship"
+  | "health"
+  | "marriage"
+  | "comparison"
+  | "career"
+  | "general";
+
 const FORBIDDEN_USER_TERMS = [
   "结构共振",
   "结构分差",
@@ -35,6 +47,19 @@ const OPENINGS: Record<NarrativeKind, string> = {
   career: "> 路从来不止一条。此篇愿替你找一处合宜的落脚之地，让一身本领既能施展，也能安放。",
   ip: "> 欲立其言，先立其心。此篇愿陪你寻到真实本领的落脚之处，让个人表达有根可循、行得长久。",
   decision: "> 事到临门，越急越要先定心。此篇不替你落子，只帮你看清哪一步宜进，最后落脚何处。",
+};
+
+const FOLLOW_UP_OPENINGS: Record<FollowUpNarrativeKind, string> = {
+  natal: "> 看一张命，不怕有病，只怕病处不明。此处只取最要紧的一线，既说它如何成全你，也说它如何绊住你。",
+  "da-yun": "> 大运如十年水势，既改沿岸风景，也改行舟轻重。此处先看这一程的主调，再说何处宜进、何处须守。",
+  "flow-year": "> 流年如一岁风雨，动静虽短，也要放回十年水势中看。此处只取最可能落到生活里的两三件事。",
+  wealth: "> 财有来路，也有归处。此处不只问能不能挣，更要看利润、到账与最后能留下多少。",
+  relationship: "> 缘分不只在相逢，也在两个人如何安放边界、责任与心意。此处既看情意，也不避相处的难处。",
+  health: "> 身体如一方水土，命盘只能提示哪里宜多照看，不能替代检查与诊断。此处所言，重在早些留心。",
+  marriage: "> 两张命盘相逢，看的不是谁压过谁，而是两股性情能否彼此容纳。此处先看相合之处，也看长久相处的代价。",
+  comparison: "> 命有各自的山水，不宜只争高下。此处用同一把尺看长处、代价与所行之运，再说谁在哪一程更占先机。",
+  career: "> 事业如择路，既要看脚力，也要看路况。此处不替你作决定，只说哪条路更合身，哪一关最须先过。",
+  general: "> 事有千头，先取一端。此处只回答眼前这一问，把主断、根由与可行之法说清。",
 };
 
 const HEADING_REPLACEMENTS: Array<[string, string]> = [
@@ -139,9 +164,66 @@ export interface NarrativeAudit {
   repeatedSentences: string[];
 }
 
+export interface FollowUpNarrativeInput {
+  kind: FollowUpNarrativeKind;
+  title: string;
+  verdict: string;
+  strength: string;
+  cost: string;
+  manifestations: string[];
+  remedy: string;
+  basis: string[];
+  boundary: string;
+  nextSteps?: string[];
+}
+
+export interface FollowUpNarrativeAudit extends NarrativeAudit {
+  proseParagraphCount: number;
+  bulletLineCount: number;
+  technicalTermsPerThousand: number;
+  coldOpenings: string[];
+}
+
+const TECHNICAL_TERMS = [
+  "旺衰",
+  "格局",
+  "调候",
+  "十神",
+  "做功",
+  "透干",
+  "藏干",
+  "印比",
+  "食伤",
+  "财星",
+  "官杀",
+  "日主",
+  "月令",
+  "刑冲合害",
+  "身强",
+  "身弱",
+] as const;
+
+const COLD_OPENINGS = ["首先", "其次", "再次", "具体来说", "核心问题是", "从本质上说", "综上所述"] as const;
+
+function sentence(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  return /[。！？]$/u.test(trimmed) ? trimmed : `${trimmed}。`;
+}
+
+function applyNarrativeLanguage(draft: string) {
+  let report = draft.replace(/\r\n/g, "\n");
+  for (const [from, to] of HEADING_REPLACEMENTS) report = report.replaceAll(from, to);
+  for (const [pattern, replacement] of PHRASE_REPLACEMENTS) report = report.replace(pattern, replacement);
+  return removeRepeatedSentences(report)
+    .replace(/\n{3,}/g, "\n\n")
+    .trimEnd()
+    .concat("\n");
+}
+
 export function auditWarmClassicalNarrative(report: string): NarrativeAudit {
   const forbiddenTerms = FORBIDDEN_USER_TERMS.filter((term) => report.includes(term));
-  const warmMarkers = ["此篇", "此命", "这股", "行至", "宜", "所忌", "根基", "水路", "灯火", "落脚", "人间日用"];
+  const warmMarkers = ["此篇", "此命", "此处", "这股", "行至", "宜", "所忌", "根基", "水路", "灯火", "落脚", "人间日用"];
   const warmMarkerCount = warmMarkers.reduce((count, marker) => count + (report.includes(marker) ? 1 : 0), 0);
   const sentences = report
     .split(/[。！？\n]/u)
@@ -160,14 +242,115 @@ export function auditWarmClassicalNarrative(report: string): NarrativeAudit {
   };
 }
 
+export function auditFollowUpNarrative(report: string): FollowUpNarrativeAudit {
+  const base = auditWarmClassicalNarrative(report);
+  const beforeBasis = report.split("## 此断从何而来")[0] ?? report;
+  const proseParagraphCount = beforeBasis
+    .split(/\n{2,}/u)
+    .map((item) => item.trim())
+    .filter((item) => item && !item.startsWith("#") && !item.startsWith(">") && !/^[-*\d.]/u.test(item))
+    .length;
+  const bulletLineCount = report.split("\n").filter((line) => /^\s*(?:[-*]|\d+\.)\s/u.test(line)).length;
+  const technicalCount = TECHNICAL_TERMS.reduce(
+    (count, term) => count + (beforeBasis.match(new RegExp(term, "gu"))?.length ?? 0),
+    0,
+  );
+  const technicalTermsPerThousand = beforeBasis.length
+    ? Math.round((technicalCount * 10000) / beforeBasis.length) / 10
+    : 0;
+  const coldOpenings = COLD_OPENINGS.filter((marker) => beforeBasis.includes(marker));
+  return {
+    ...base,
+    valid:
+      base.valid
+      && base.repeatedSentences.length === 0
+      && proseParagraphCount >= 4
+      && bulletLineCount <= 3
+      && technicalTermsPerThousand <= 18
+      && coldOpenings.length === 0,
+    proseParagraphCount,
+    bulletLineCount,
+    technicalTermsPerThousand,
+    coldOpenings: [...coldOpenings],
+  };
+}
+
+function validateFollowUpInput(input: FollowUpNarrativeInput) {
+  const requiredValues = [
+    ["title", input.title],
+    ["verdict", input.verdict],
+    ["strength", input.strength],
+    ["cost", input.cost],
+    ["remedy", input.remedy],
+    ["boundary", input.boundary],
+  ] as const;
+  for (const [name, value] of requiredValues) {
+    if (!value?.trim()) throw new Error(`Follow-up narrative requires ${name}`);
+  }
+  if (!FOLLOW_UP_OPENINGS[input.kind]) throw new Error(`Unsupported follow-up narrative kind: ${input.kind}`);
+  if (!Array.isArray(input.manifestations) || input.manifestations.length < 1 || input.manifestations.length > 3) {
+    throw new Error("Follow-up narrative requires 1-3 manifestations");
+  }
+  if (!Array.isArray(input.basis) || input.basis.length < 1 || input.basis.length > 3) {
+    throw new Error("Follow-up narrative requires 1-3 basis items");
+  }
+  if (input.nextSteps && input.nextSteps.length > 3) {
+    throw new Error("Follow-up narrative allows at most 3 next steps");
+  }
+}
+
+export function buildFollowUpNarrative(input: FollowUpNarrativeInput) {
+  validateFollowUpInput(input);
+  const next = input.nextSteps?.length
+    ? [
+        "",
+        "## 若要再往深处看",
+        "",
+        input.nextSteps.map((item, index) => `${index + 1}. ${item.trim()}`).join("\n"),
+      ]
+    : [];
+  const draft = [
+    `# ${input.title.trim()}`,
+    "",
+    FOLLOW_UP_OPENINGS[input.kind],
+    "",
+    `先把话说明白：${sentence(input.verdict)}`,
+    "",
+    sentence(input.strength),
+    "",
+    `只是，${sentence(input.cost)}`,
+    "",
+    `落到日常，它多半会这样显出来：${sentence(input.manifestations.map((item) => item.trim().replace(/[。；]+$/u, "")).join("；"))}`,
+    "",
+    `若要让这股力量真正为你所用，${sentence(input.remedy)}`,
+    "",
+    "## 此断从何而来",
+    "",
+    `${sentence(input.basis.map((item) => item.trim().replace(/[。；]+$/u, "")).join("；"))}`,
+    "",
+    sentence(input.boundary),
+    ...next,
+    "",
+  ].join("\n");
+  const report = applyNarrativeLanguage(draft);
+  const audit = auditFollowUpNarrative(report);
+  if (!audit.valid) {
+    const reasons = [
+      audit.forbiddenTerms.length ? `forbidden=${audit.forbiddenTerms.join(",")}` : "",
+      audit.warmMarkerCount < 2 ? `warmMarkers=${audit.warmMarkerCount}` : "",
+      audit.repeatedSentences.length ? `repeated=${audit.repeatedSentences.join(" | ")}` : "",
+      audit.proseParagraphCount < 4 ? `paragraphs=${audit.proseParagraphCount}` : "",
+      audit.bulletLineCount > 3 ? `bullets=${audit.bulletLineCount}` : "",
+      audit.technicalTermsPerThousand > 18 ? `technicalDensity=${audit.technicalTermsPerThousand}` : "",
+      audit.coldOpenings.length ? `coldOpenings=${audit.coldOpenings.join(",")}` : "",
+    ].filter(Boolean);
+    throw new Error(`User-facing follow-up failed narrative gate: ${reasons.join("; ")}`);
+  }
+  return { fullReport: report, audit };
+}
+
 export function finalizeWarmClassicalReport(draft: string, kind: NarrativeKind) {
-  let report = draft.replace(/\r\n/g, "\n");
-  for (const [from, to] of HEADING_REPLACEMENTS) report = report.replaceAll(from, to);
-  for (const [pattern, replacement] of PHRASE_REPLACEMENTS) report = report.replace(pattern, replacement);
-  report = removeRepeatedSentences(insertOpening(report, kind))
-    .replace(/\n{3,}/g, "\n\n")
-    .trimEnd()
-    .concat("\n");
+  const report = applyNarrativeLanguage(insertOpening(draft, kind));
 
   const audit = auditWarmClassicalNarrative(report);
   if (!audit.valid) {

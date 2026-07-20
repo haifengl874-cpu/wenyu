@@ -90,6 +90,7 @@ Windows 运行 `scripts/run.ps1`，macOS/Linux 运行 `scripts/run.sh`。脚本�
 - `ip-profile`：仅作为个人IP应用子模块使用。用户只要求表达方式、信任机制、内容形式、产品连接或IP行动实验时，先完整读取 [references/ip-profile-workflow.md](references/ip-profile-workflow.md)。输出六类表达原型中的主型与辅型、信任路径、表达风险、现实准备度和30/90天实验。不得用它替代 `awakening-report` 的天赋、心智与阶段判断；没有现实问卷时未知项保持未知，不得从命盘猜专业能力和市场结果。
 - `deep-module`：七类深入分析统一使用，不得根据聊天上下文自由续写。必须传 `--module personality|intimacy|love-pattern|health|workplace|entrepreneurship|wealth-decisions`。事业类模块同时传用户选择的 `--career-track`，输出 `basis.mode=chart-plus-track`；其余模块保持 `chart-only`。路径枚举只改变现实场景翻译，不修改先天心智模型。除该枚举外，基础版不读取职业学历、收入资产、产品公司、婚恋健康经历或此前对话事实。用户主动补充的现实资料只能进入另行标注的校准层，不能回写成命盘结论。健康模块还必须完整读取 [references/user-action-guidance.md](references/user-action-guidance.md)，按传统对应、本盘排序、现实信号、岁运变化和医学边界输出身体巡视地图；不得只写泛化压力管理。
 - `decision-support`：用户带着现实选择、两难问题或多个方案来时使用；完整读取 [references/decision-support-workflow.md](references/decision-support-workflow.md)。必须传 `--decision-question`，可传 `--decision-domain career|entrepreneurship|collaboration|relationship|money|health|ip|general`、`--decision-options "方案A|方案B"` 与 `--reference-year`。程序从统一个人操作系统中选择相关优势、盲点、触发信号和替代动作，再结合当前阶段设计可逆验证；不得替用户作决定。
+- `narrative-answer`：用户在原局、大运、流年、财富、关系、健康、合婚、职业或多盘比较后继续追问一个具体问题时必须运行。先从已取得的程序结构中整理 `kind`、`title`、`verdict`、`strength`、`cost`、1–3项 `manifestations`、`remedy`、1–3项 `basis`、`boundary` 与最多3项 `nextSteps`，以 UTF-8 JSON 从标准输入传入，再直接交付返回的 `fullReport`。不得把自由成文的草稿绕过此模式直接发给用户；闸门拒收时先修改草稿，不得关闭审计。
 - `flow --year 2026`：用户指定年份后，输出该年及所在大运的完整分析。
 - `money-check`：给出任何具体收入、利润或资产金额前必须单独运行；它不需要出生参数，只检查现实基线是否足够。
 - `rules`：按 `--rule-ids` 或 `--rule-module` 查询经典原则转述与工程裁决规则；不需要出生参数。
@@ -97,6 +98,14 @@ Windows 运行 `scripts/run.ps1`，macOS/Linux 运行 `scripts/run.sh`。脚本�
 - `benchmark-calibrate`：仅使用通过隐私校验的开发集生成版本化规则权重；留出集只计为忽略，不得参与调权。
 
 可选参数：`--time-standard trueSolar`、`--zi-hour-rule lateZiNextDay`、`--year-boundary lunarNewYear`、`--yun-sect 1`、`--blind-shensha off`、`--reference-year 2026`、`--career-track employment`、`--mind-feedback "问题ID=yes"`、`--ip-input "positioning=partial,proof=3,paid=yes,published=20,hours=6,feedback=partial,boundary=yes,formats=writing+short-video,offers=consulting+tool"`、`--decision-domain general`、`--decision-options "方案A|方案B"`、`--subject-id anonymous-case`。
+
+追问式回答使用标准输入，避免把命理推断写入临时文件：
+
+```powershell
+$payload | & scripts/run.ps1 --mode narrative-answer --narrative-stdin true
+```
+
+`kind` 固定支持 `natal|da-yun|flow-year|wealth|relationship|health|marriage|comparison|career|general`。该模式不需要重复传出生资料，只负责把已裁决的结构统一成文；不得让它重新推断命盘。
 
 `preflight` 返回的 `workflow.preflight.needsConfirmation` 是是否停下来确认命盘的唯一程序判据：为 `true` 时必须展示原因和候选差异并等待用户；为 `false` 时快速模式可自动继续。`workflow.presentation` 决定展示深度：快速模式最多展示 3 个前事候选并折叠技术证据，专业模式最多展示 6 个并保留完整证据。不得在语言层自行扩大候选数量或绕过确认状态。
 
@@ -168,10 +177,10 @@ Windows 运行 `scripts/run.ps1`，macOS/Linux 运行 `scripts/run.sh`。脚本�
 3. 快速模式严格读取预检结果。`needsConfirmation=false` 时只展示简洁四柱摘要并自动继续；为 `true` 时展示 `reasons` 与候选差异并等待用户确认，不得静默选盘。出生时间是约数必须传 `--birth-accuracy approximate`，不能假装精确。
 4. 排盘通过后把“前事验证”表述为可选的准确度校准。快速模式给出2–3个通俗、高辨识候选并允许用户跳过；专业模式给出3–6个候选。案例已污染时改用留出年份盲测，不得冒充纯净验证。
 5. 收到反馈后，必须用 `--feedback` 重新运行对应报告，不得只在语言上声称已经校准。用户跳过验证时正常完成所选入口，但必须标注“未完成前事校准，具体事件排序置信度较低”。吻合低时先复核排盘口径，不要强行圆断。
-6. 按入口路由运行 `awakening-report`、`mind-profile`、`deep-module`、`flow`、`overview` 或合婚程序。事业应用固定读取 `developmentPath`；只有 `developmentPath.track=ip` 才读取 `ipApplication`。生成正式报告前读取深度契约与温润叙事契约并按对应档位交付；快速模式只压缩术语和证据展示，不得删减核心论述层次。官方报告构建器的 `fullReport` 已是统一成文后的正式正文，优先原样交付，不得由不同智能体各自重写成另一种口吻。只有手工组合非正式片段时，才需调用同一叙事审计规则。无论入口为何，底层结构裁决保持一致。
+6. 按入口路由运行 `awakening-report`、`mind-profile`、`deep-module`、`flow`、`overview` 或合婚程序。事业应用固定读取 `developmentPath`；只有 `developmentPath.track=ip` 才读取 `ipApplication`。生成正式报告前读取深度契约与温润叙事契约并按对应档位交付；快速模式只压缩术语和证据展示，不得删减核心论述层次。官方长报告构建器的 `fullReport` 已是统一成文后的正式正文，优先原样交付。用户追问一个局部问题时，必须把已经裁决的主断与依据交给 `narrative-answer`，直接交付其 `fullReport`，不得由不同智能体自由成文。无论入口为何，底层结构裁决保持一致。
 7. 分析原局时读取完整 `structure`；涉及财富时读取 `wealthStructure`；涉及现实行动时读取 `practicalGuidance`。每步大运必须读取 `structuralState`、`hiddenDynamics` 与 `wealthState`，流年不得脱离大运。
 8. 用户要求了解自己时完整读取 [references/mental-model-workflow.md](references/mental-model-workflow.md)；要求个人IP时完整读取 [references/ip-profile-workflow.md](references/ip-profile-workflow.md)；要求合婚时完整读取 [references/marriage-compatibility.md](references/marriage-compatibility.md)。现实信息只进入校准层，不得改写命盘。
-9. 每轮报告结束后，确认程序叙事闸门已通过：正文不含结构分差、结构置信度、成长杠杆、行为假设、输入边界等内部词，不含多处完全相同的长句，并且已有温润古意的起笔与现实落脚。智能体只负责确认正文完整，并按 [references/entry-and-continuation.md](references/entry-and-continuation.md) 推荐2–4个相关下一步，不再进行自由风格改写。复用当前已确认命盘，不重复索取资料。
+9. 每轮报告结束后，确认对应程序叙事闸门已通过。长报告读取官方 `fullReport`；局部追问读取 `narrative-answer.fullReport`。追问闸门还会限制清单数量、术语密度、冷硬开场和重复长句。智能体只负责确认正文完整，并按 [references/entry-and-continuation.md](references/entry-and-continuation.md) 推荐2–4个相关下一步，不再进行自由风格改写。复用当前已确认命盘，不重复索取资料。
 10. 只有用户选择指定大运或年份后才进入相应详批，不要默认倾倒全部大运与流年。
 
 输出 `overview` 或 `flow` 时，不要把JSON字段和术语清单原样倾倒给用户。优先读取 `plainLanguage.anchor`，用“年份｜锚点名 → 一句话 → 抓什么 → 防什么 → 主要事情 → 钱/关系 → 命理底稿”的顺序表达。用户选择专业分析只代表可以查看证据，不代表正文必须写成命理术语报告。逐年详批避免重复解释同一大运基调，专业依据最多保留两条。运干运支十年同参属于内部裁决边界；常规正文直接讲共同形成的十年气候与流年应期，不反复强调“从交运起”“不是后五年才生效”等算法纠错语。只有用户追问理论、门派差异或审计算法时才展开该边界。
