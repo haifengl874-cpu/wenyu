@@ -16,6 +16,7 @@ function fictionalChart() {
 
 test("心智模型固定输出七个维度与三层成熟状态", () => {
   const model = analyzeBazi(fictionalChart()).mentalModel;
+  assert.equal(model.schemaVersion, "1.2.0");
   assert.deepEqual(
     model.dimensions.map((item) => item.id),
     ["cognition", "emotion", "defense", "execution", "relationships", "authority", "moneyBehavior"],
@@ -41,6 +42,16 @@ test("心智模型固定输出七个维度与三层成熟状态", () => {
     && item.operatingRules.length >= 1
     && item.reviewMetrics.length >= 1,
   ));
+  assert.equal(model.selfOperatingSystem.coreAssets.length, 3);
+  assert.equal(model.selfOperatingSystem.triggerProtocols.length, 7);
+  assert.ok(model.selfOperatingSystem.triggerProtocols.every((item) =>
+    item.trigger
+    && item.automaticReaction
+    && item.observableSignals.length >= 2
+    && item.replacementAction
+    && item.reviewMetric
+    && item.evidence.length >= 1,
+  ));
 });
 
 test("先天心智底盘稳定而参考年份只选择阶段任务", () => {
@@ -52,6 +63,9 @@ test("先天心智底盘稳定而参考年份只选择阶段任务", () => {
   assert.equal(firstModel.currentStage?.ganZhi, first.ganZhi);
   assert.equal(secondModel.currentStage?.ganZhi, second.ganZhi);
   assert.deepEqual(firstModel.dimensions, secondModel.dimensions);
+  assert.equal(firstModel.selfOperatingSystem.currentPriority?.referencePeriod.includes(first.ganZhi), true);
+  assert.equal(secondModel.selfOperatingSystem.currentPriority?.referencePeriod.includes(second.ganZhi), true);
+  assert.deepEqual(firstModel.selfOperatingSystem.triggerProtocols, secondModel.selfOperatingSystem.triggerProtocols);
 });
 
 test("行为校准只调整置信度与排序依据不改命盘结构", () => {
@@ -73,6 +87,8 @@ test("心智档案导出包含长报告、智能体简报和Workboard计划且�
   const bundle = buildMentalProfileBundle(model, "anonymous-case");
   assert.match(bundle.fullReport, /个人心智、事业与决策操作手册/);
   assert.match(bundle.fullReport, /为什么会形成这种性格/);
+  assert.match(bundle.fullReport, /你的个人操作系统/);
+  assert.match(bundle.fullReport, /看到信号就换动作/);
   assert.match(bundle.fullReport, /四条最值得看懂的行为循环/);
   assert.match(bundle.fullReport, /创业、产品与客户/);
   assert.match(bundle.fullReport, /把阶段任务落实到90天/);

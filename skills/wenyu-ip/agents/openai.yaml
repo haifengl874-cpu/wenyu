@@ -1,4 +1,4 @@
 interface:
   display_name: "Wenyu｜IP 天赋觉醒"
-  short_description: "从用户目标出发，看见天赋、心智模式、人生阶段与下一步选择"
-  default_prompt: "使用 $wenyu-ip，先让我选择想了解的方向，并按完整报告深度交付，不要用简报替代。"
+  short_description: "看见天赋与心智，评估上班、创业和工作类型"
+  default_prompt: "使用 $wenyu-ip，先让我选择分析目标；若我尚未确定现实路径，先评估适合上班、创业还是其他工作方式，再按完整报告深度交付，不要用简报替代。"

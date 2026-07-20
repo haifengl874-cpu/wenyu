@@ -1,4 +1,10 @@
 import type { LifeDomainGuide, MentalDimension, MentalDimensionId, MentalModel } from "./mental-model";
+import {
+  buildDevelopmentPathProfile,
+  buildDevelopmentPathReport,
+  type DevelopmentPathProfile,
+  type DevelopmentTrack,
+} from "./development-path";
 
 export type DeepModuleId =
   | "personality"
@@ -10,11 +16,12 @@ export type DeepModuleId =
   | "wealth-decisions";
 
 export interface DeepModuleReportBundle {
-  schemaVersion: "1.0.0";
+  schemaVersion: "1.1.0";
   module: DeepModuleId;
   title: string;
+  developmentPath: DevelopmentPathProfile | null;
   basis: {
-    mode: "chart-only";
+    mode: "chart-only" | "chart-plus-track";
     realityCalibrationUsed: boolean;
     usedInputs: string[];
     excludedInputs: string[];
@@ -106,6 +113,47 @@ const CONFIG: Record<DeepModuleId, ModuleConfig> = {
   },
 };
 
+const ENTREPRENEURSHIP_PATH_FRAMES: Partial<Record<DevelopmentTrack, Pick<
+  ModuleConfig,
+  "title" | "purpose" | "advantageFrame" | "riskFrame" | "actionFrame"
+>>> = {
+  ip: {
+    title: "个人IP创业与产品决策",
+    purpose: "分析公开表达、用户信任、产品验证、交付、定价与现金边界。",
+    advantageFrame: "优势在于把经验沉淀为方法、内容、工具或标准化服务。",
+    riskFrame: "主要风险是表达逻辑替代用户验证，关注量替代付费与交付证据。",
+    actionFrame: "IP创业必须把用户问题、内容验证、产品交付、回款和公开边界放在同一张决策单上。",
+  },
+  "offline-business": {
+    title: "线下创业与实体经营",
+    purpose: "分析本地获客、现场交付、员工供应商、固定成本、回款与现金周转。",
+    advantageFrame: "优势在于解决复杂现场问题、承担结果并把经验逐步整理成经营标准。",
+    riskFrame: "主要风险是老板个人救火掩盖流程缺口，业务规模增长却没有形成现金留存。",
+    actionFrame: "实体经营必须把客源、毛利、人员、供应链、到账和老板依赖度放在同一张经营表上。",
+  },
+  "professional-service": {
+    title: "专业服务与自由职业经营",
+    purpose: "分析案例信用、转介绍、服务范围、报价、交付容量、续约与客户集中风险。",
+    advantageFrame: "优势在于用专业判断与深度交付建立高信任关系。",
+    riskFrame: "主要风险是服务边界模糊、免费答疑过多，或收入过度依赖少数客户和个人工时。",
+    actionFrame: "专业服务必须同时写清客户问题、服务范围、交付物、修改次数、收费和终止条件。",
+  },
+  hybrid: {
+    title: "主副业混合路径",
+    purpose: "分析主业与第二路径的时间、现金、信用、合规冲突和转换条件。",
+    advantageFrame: "优势在于用主业提供安全与资源，再以低成本试验验证第二增长曲线。",
+    riskFrame: "主要风险是两条路径同时重仓，彼此争夺同一份精力和现金。",
+    actionFrame: "混合路径必须分开记录两条路径的时间、现金、客户、知识产权与停止条件。",
+  },
+  employment: {
+    title: "组织职场与内部创新",
+    purpose: "分析怎样在组织内推动项目、建立成果、争取资源并管理跨部门协作。",
+    advantageFrame: "优势在于把专业判断转成组织可以采用的方案和稳定成果。",
+    riskFrame: "主要风险是承担创业式责任，却没有获得相应权限、回报或资源。",
+    actionFrame: "组织内创新必须先确认目标、权限、预算、评价标准和失败责任。",
+  },
+};
+
 const MODULE_ORDER: DeepModuleId[] = [
   "personality",
   "entrepreneurship",
@@ -150,7 +198,15 @@ function domainParagraph(item: LifeDomainGuide) {
   ].join("\n");
 }
 
-function stageParagraph(model: MentalModel, config: ModuleConfig) {
+function stageParagraph(
+  model: MentalModel,
+  config: ModuleConfig,
+  developmentPath: DevelopmentPathProfile | null,
+) {
+  if (developmentPath?.currentStage) {
+    const stage = developmentPath.currentStage;
+    return `当前处于${stage.referencePeriod}。放在“${developmentPath.label}”中，本阶段任务是${stage.developmentalTask} 如果继续沿用旧模式，${stage.risk}；如果完成转换，${stage.opportunity} 可执行动作是${sentence(stage.actions)}`;
+  }
   if (!model.currentStage) return "尚未指定参考年份，因此本报告只分析先天底盘，不推断当前大运任务。";
   const stage = model.currentStage;
   return `当前处于${stage.ganZhi}阶段（${stage.startYear}—${stage.endYear}）。放在“${config.title}”中，本阶段任务是${stage.developmentalTask} 如果继续沿用旧模式，${stage.riskIfAvoided}；如果完成转换，${stage.opportunityIfIntegrated} 可执行动作是${sentence(stage.actions)}判断依据为${sentence(stage.evidence)}`;
@@ -165,9 +221,27 @@ function buildActionPlan(model: MentalModel, dimensions: MentalDimension[], doma
   return [...new Set(actions)].slice(0, 7);
 }
 
-export function buildDeepModuleReport(model: MentalModel, module: DeepModuleId): DeepModuleReportBundle {
-  const config = CONFIG[module];
-  if (!config) throw new Error(`Unsupported deep module: ${module}`);
+export function buildDeepModuleReport(
+  model: MentalModel,
+  module: DeepModuleId,
+  developmentTrack: DevelopmentTrack = "undecided",
+): DeepModuleReportBundle {
+  const baseConfig = CONFIG[module];
+  if (!baseConfig) throw new Error(`Unsupported deep module: ${module}`);
+  const isCareerModule = module === "workplace" || module === "entrepreneurship";
+  const developmentPath = isCareerModule
+    ? buildDevelopmentPathProfile(
+        model,
+        module === "workplace" && developmentTrack === "undecided" ? "employment" : developmentTrack,
+      )
+    : null;
+  const pathFrame = module === "entrepreneurship"
+    ? ENTREPRENEURSHIP_PATH_FRAMES[developmentPath?.track ?? "undecided"]
+    : undefined;
+  const config: ModuleConfig = pathFrame ? { ...baseConfig, ...pathFrame } : baseConfig;
+  const title = developmentPath && !developmentPath.userChoiceRequired
+    ? `${developmentPath.label}：${config.title}`
+    : config.title;
   const dimensions = config.dimensionIds.map((id) => dimensionById(model, id));
   const domains = config.domainIds.map((id) => domainById(model, id));
   const patterns = model.integratedPatterns
@@ -176,7 +250,7 @@ export function buildDeepModuleReport(model: MentalModel, module: DeepModuleId):
   const actions = buildActionPlan(model, dimensions, domains);
   const realityCalibrationUsed = model.calibration.answered > 0;
   const report = [
-    `# ${config.title}`,
+    `# ${title}`,
     "",
     "> 输入边界：本报告只使用已确认命盘生成的原局结构、心智模型与指定年份所在大运。没有读取职业、收入、产品、婚恋经历或此前对话事实；如果以后加入现实校准，会单独标注，不会回写命盘。",
     "",
@@ -208,8 +282,16 @@ export function buildDeepModuleReport(model: MentalModel, module: DeepModuleId):
     ...domains.map(domainParagraph),
     "## 当前大运中的阶段任务",
     "",
-    stageParagraph(model, config),
+    stageParagraph(model, config, developmentPath),
     "",
+    ...(developmentPath
+      ? [
+          "## 用户选择的发展路径",
+          "",
+          buildDevelopmentPathReport(developmentPath),
+          "",
+        ]
+      : []),
     "## 接下来90天可以直接执行",
     "",
     actions.map((action, index) => `${index + 1}. ${action}`).join("\n"),
@@ -227,17 +309,25 @@ export function buildDeepModuleReport(model: MentalModel, module: DeepModuleId):
   ].join("\n");
 
   return {
-    schemaVersion: "1.0.0",
+    schemaVersion: "1.1.0",
     module,
-    title: config.title,
+    title,
+    developmentPath,
     basis: {
-      mode: "chart-only",
+      mode: developmentPath ? "chart-plus-track" : "chart-only",
       realityCalibrationUsed,
-      usedInputs: ["已确认四柱的结构分析", "心智模型", model.currentStage ? "指定年份所在大运" : "未指定当前大运"],
+      usedInputs: [
+        "已确认四柱的结构分析",
+        "心智模型",
+        model.currentStage ? "指定年份所在大运" : "未指定当前大运",
+        ...(developmentPath ? [`用户选择的发展路径：${developmentPath.label}`] : []),
+      ],
       excludedInputs: ["职业与学历", "收入与资产", "产品与公司", "婚恋和健康经历", "此前对话事实"],
       boundary: realityCalibrationUsed
         ? "报告包含用户明确提交的心智纠错，但不读取其他现实背景。"
-        : "报告未使用现实纠错，全部具体表现均为待验证假设。",
+        : developmentPath
+          ? "报告只增加用户选择的发展路径枚举，不读取职业、收入、单位或经营经历；全部具体表现仍为待验证假设。"
+          : "报告未使用现实纠错，全部具体表现均为待验证假设。",
     },
     privacy: {
       containsBirthData: false,

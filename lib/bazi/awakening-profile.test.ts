@@ -14,15 +14,15 @@ function fictionalAnalysis() {
   return analyzeBazi(chart);
 }
 
-test("觉醒报告固定整合天赋心智阶段决策与IP应用", () => {
+test("用户选择IP时觉醒报告整合天赋心智阶段决策与IP应用", () => {
   const analysis = fictionalAnalysis();
   const year = analysis.daYun[1].flowYears[2].year;
-  const bundle = buildAwakeningProfileBundle(analysis, year);
+  const bundle = buildAwakeningProfileBundle(analysis, year, {}, "anonymous-case", "ip");
   assert.equal(bundle.profile.talent.allSignals.length, 7);
   assert.equal(bundle.profile.talent.prioritySignals.length, 3);
   assert.ok(["探索期", "积累期", "突破期", "兑现期", "调整期"].includes(bundle.profile.timing.phase));
   assert.ok(bundle.profile.mentalModel.decisionProtocol.length >= 3);
-  assert.ok(bundle.profile.ipApplication.primaryArchetype.name);
+  assert.ok(bundle.profile.ipApplication?.primaryArchetype.name);
   assert.match(bundle.fullReport, /优先天赋/);
   assert.match(bundle.fullReport, /心智模型/);
   assert.match(bundle.fullReport, /当前阶段/);
@@ -66,8 +66,9 @@ test("五种阶段并行评分并返回主阶段与辅阶段", () => {
   const year = analysis.daYun[2].flowYears[3].year;
   const bundle = buildAwakeningProfileBundle(analysis, year);
   const timing = bundle.profile.timing;
-  assert.equal(bundle.schemaVersion, "1.2.0");
-  assert.equal(bundle.profile.schemaVersion, "1.2.0");
+  assert.equal(bundle.schemaVersion, "1.4.0");
+  assert.equal(bundle.profile.schemaVersion, "1.4.0");
+  assert.equal(bundle.profile.careerFit.ranking.length, 5);
   assert.equal(timing.phaseScores.length, 5);
   assert.deepEqual(
     new Set(timing.phaseScores.map((item) => item.phase)),
@@ -106,7 +107,7 @@ test("阶段评分可复算且报告解释双主题而不是硬贴标签", () =>
 test("完整觉醒报告满足深度契约而不是用智能体简报替代", () => {
   const analysis = fictionalAnalysis();
   const year = analysis.daYun[2].flowYears[3].year;
-  const bundle = buildAwakeningProfileBundle(analysis, year);
+  const bundle = buildAwakeningProfileBundle(analysis, year, {}, "anonymous-case", "ip");
   assert.equal(bundle.reportContract.level, "full");
   assert.ok(bundle.fullReport.length >= bundle.reportContract.minimumChineseCharacters);
   assert.ok(bundle.fullReport.length > bundle.agentBrief.length * 5);

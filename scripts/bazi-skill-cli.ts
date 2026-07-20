@@ -9,6 +9,9 @@ import {
   buildMentalProfileBundle,
   buildIpProfileBundle,
   buildDeepModuleReport,
+  buildDecisionSupport,
+  buildCareerFitAssessment,
+  buildCareerFitReport,
   buildPlainFlowNarrative,
   buildPresentationPolicy,
   buildPureBlindValidation,
@@ -24,6 +27,7 @@ import {
   getBaziRules,
   rulesForModule,
   selectPastValidation,
+  selectMentalStage,
   validateBenchmarkDataset,
 } from "../lib/bazi";
 import type {
@@ -42,11 +46,13 @@ import type {
   ValidationFeedbackValue,
   MentalCalibrationFeedback,
   DeepModuleId,
+  DecisionDomain,
+  DevelopmentTrack,
   YearBoundary,
   ZiHourRule,
 } from "../lib/bazi";
 
-type Mode = "preflight" | "chart" | "validation" | "blind-validation" | "marriage-relations" | "marriage-timing" | "overview" | "awakening-report" | "mind-profile" | "ip-profile" | "deep-module" | "flow" | "money-check" | "rules" | "benchmark-check" | "benchmark-calibrate";
+type Mode = "preflight" | "chart" | "validation" | "blind-validation" | "marriage-relations" | "marriage-timing" | "overview" | "career-fit" | "awakening-report" | "mind-profile" | "ip-profile" | "deep-module" | "decision-support" | "flow" | "money-check" | "rules" | "benchmark-check" | "benchmark-calibrate";
 
 function argsMap() {
   const values = process.argv.slice(2);
@@ -334,8 +340,23 @@ function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-chec
       disclaimer: analysis.disclaimer,
     };
   }
+  if (mode === "career-fit") {
+    if (referenceYear === undefined) throw new Error("--reference-year is required for career-fit");
+    const careerFit = buildCareerFitAssessment(selectMentalStage(mentalModel, referenceYear));
+    return {
+      mode,
+      careerFit,
+      fullReport: buildCareerFitReport(careerFit),
+      disclaimer: analysis.disclaimer,
+    };
+  }
   if (mode === "awakening-report") {
     if (referenceYear === undefined) throw new Error("--reference-year is required for awakening-report");
+    const careerTrack = assertOneOf(
+      args.get("career-track") ?? "undecided",
+      ["ip", "employment", "offline-business", "professional-service", "hybrid", "undecided"] as const,
+      "--career-track",
+    ) as DevelopmentTrack;
     return {
       mode,
       awakeningReport: buildAwakeningProfileBundle(
@@ -343,6 +364,7 @@ function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-chec
         referenceYear,
         parseIpRealityInput(args.get("ip-input")),
         args.get("subject-id") ?? "anonymous-subject",
+        careerTrack,
       ),
       disclaimer: analysis.disclaimer,
     };
@@ -371,9 +393,31 @@ function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-chec
       ["personality", "intimacy", "love-pattern", "health", "workplace", "entrepreneurship", "wealth-decisions"] as const,
       "--module",
     ) as DeepModuleId;
+    const careerTrack = assertOneOf(
+      args.get("career-track") ?? "undecided",
+      ["ip", "employment", "offline-business", "professional-service", "hybrid", "undecided"] as const,
+      "--career-track",
+    ) as DevelopmentTrack;
     return {
       mode,
-      deepModule: buildDeepModuleReport(mentalModel, module),
+      deepModule: buildDeepModuleReport(mentalModel, module, careerTrack),
+      disclaimer: analysis.disclaimer,
+    };
+  }
+  if (mode === "decision-support") {
+    if (referenceYear === undefined) throw new Error("--reference-year is required for decision-support");
+    const domain = assertOneOf(
+      args.get("decision-domain") ?? "general",
+      ["career", "entrepreneurship", "collaboration", "relationship", "money", "health", "ip", "general"] as const,
+      "--decision-domain",
+    ) as DecisionDomain;
+    return {
+      mode,
+      decisionSupport: buildDecisionSupport(mentalModel, {
+        domain,
+        question: required(args, "decision-question"),
+        options: args.get("decision-options")?.split("|").map((item) => item.trim()).filter(Boolean),
+      }),
       disclaimer: analysis.disclaimer,
     };
   }
@@ -412,7 +456,7 @@ function runChartMode(args: Map<string, string>, mode: Exclude<Mode, "money-chec
 
 try {
   const args = argsMap();
-  const mode = assertOneOf(args.get("mode") ?? "chart", ["preflight", "chart", "validation", "blind-validation", "marriage-relations", "marriage-timing", "overview", "awakening-report", "mind-profile", "ip-profile", "deep-module", "flow", "money-check", "rules", "benchmark-check", "benchmark-calibrate"] as const, "--mode") as Mode;
+  const mode = assertOneOf(args.get("mode") ?? "chart", ["preflight", "chart", "validation", "blind-validation", "marriage-relations", "marriage-timing", "overview", "career-fit", "awakening-report", "mind-profile", "ip-profile", "deep-module", "decision-support", "flow", "money-check", "rules", "benchmark-check", "benchmark-calibrate"] as const, "--mode") as Mode;
   const output = mode === "money-check"
     ? runMoneyCheck(args)
     : mode === "rules"

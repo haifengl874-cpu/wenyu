@@ -1,6 +1,13 @@
 import type { BaziAnalysis, DaYunAnalysis, FlowYearAnalysis } from "./analysis";
 import { buildIpProfile } from "./ip-profile";
 import type { IpProfile, IpRealityInput } from "./ip-profile";
+import {
+  buildDevelopmentPathProfile,
+  buildDevelopmentPathReport,
+  type DevelopmentPathProfile,
+  type DevelopmentTrack,
+} from "./development-path";
+import { buildCareerFitAssessment, buildCareerFitReport, type CareerFitAssessment } from "./career-fit";
 import { selectMentalStage } from "./mental-model";
 import type { MentalDimension, MentalModel } from "./mental-model";
 
@@ -65,7 +72,7 @@ export interface TimingDecisionState {
 }
 
 export interface AwakeningProfile {
-  schemaVersion: "1.2.0";
+  schemaVersion: "1.4.0";
   principle: string;
   talent: TalentProfile;
   mentalModel: {
@@ -78,6 +85,8 @@ export interface AwakeningProfile {
     calibration: MentalModel["calibration"];
   };
   timing: TimingDecisionState;
+  careerFit: CareerFitAssessment;
+  developmentPath: DevelopmentPathProfile;
   ipApplication: {
     primaryArchetype: IpProfile["primaryArchetype"];
     secondaryArchetype: IpProfile["secondaryArchetype"];
@@ -90,12 +99,12 @@ export interface AwakeningProfile {
     experiment90Days: string[];
     followUpModules: IpProfile["followUpModules"];
     boundary: string;
-  };
+  } | null;
   boundary: string;
 }
 
 export interface AwakeningProfileBundle {
-  schemaVersion: "1.2.0";
+  schemaVersion: "1.4.0";
   generatedFor: string;
   reportContract: {
     level: "full";
@@ -399,32 +408,124 @@ function buildReport(profile: AwakeningProfile) {
   const phasePanorama = profile.timing.phaseScores
     .map((item) => `- **${item.phase} ${item.score}分**：${item.reasons.join("")}`)
     .join("\n");
-  const expressionRisks = profile.ipApplication.expressionRisks
+  const ipApplication = profile.ipApplication;
+  const expressionRisks = (ipApplication?.expressionRisks ?? [])
     .map((item) => `**${trimChinesePunctuation(item.risk)}。**当出现“${trimChinesePunctuation(item.signal)}”时，不要继续沿用旧反应，改为：${trimChinesePunctuation(item.replacement)}。这条建议依据的是：${trimChinesePunctuation(item.evidence)}。`)
     .join("\n\n");
-  const readinessKnown = profile.ipApplication.readiness.dimensions.filter((item) => item.score !== null);
-  const readinessUnknown = profile.ipApplication.readiness.dimensions.filter((item) => item.score === null);
+  const readinessKnown = ipApplication?.readiness.dimensions.filter((item) => item.score !== null) ?? [];
+  const readinessUnknown = ipApplication?.readiness.dimensions.filter((item) => item.score === null) ?? [];
   const readinessNarrative = readinessKnown.length
     ? readinessKnown.map((item) => `${item.name}${item.score}/100：${trimChinesePunctuation(item.judgment)}。下一步${trimChinesePunctuation(item.nextAction)}。`).join("")
     : "目前没有足够的现实资料评估定位、案例、表达、产能、用户、产品和公开边界，因此这些项目保持未知。未知不等于能力不足，只表示不能从命盘伪造现实准备度。";
-  const nextModules = profile.ipApplication.followUpModules
-    .slice(0, 3)
-    .map((item, index) => `${index + 1}. **${item.title}**：${item.whyRelevant}`)
-    .join("\n");
+  const nextModules = ipApplication
+    ? ipApplication.followUpModules
+        .slice(0, 3)
+        .map((item, index) => `${index + 1}. **${item.title}**：${item.whyRelevant}`)
+        .join("\n")
+    : [
+        "1. **当前大运或重点流年**：确认这条路径在当前阶段应该积累、突破还是调整。",
+        "2. **财富行为与现金边界**：把收入机会、成本、回款和留存分开。",
+        "3. **关系与协作方式**：分析这条路径中的领导、同事、员工、客户或合作方关系。",
+      ].join("\n");
+  const applicationSections = ipApplication
+    ? [
+        "## 个人IP应用：别人为什么会相信你",
+        "",
+        `更自然的主入口是**${ipApplication.primaryArchetype.name}**。${ipApplication.primaryArchetype.summary} 它通过“${ipApplication.primaryArchetype.trustMechanism}”建立信任，适合承载${ipApplication.primaryArchetype.suitableContent.join("、")}。如果过度使用，风险是：${ipApplication.primaryArchetype.overuseRisk}`,
+        "",
+        `辅助入口是**${ipApplication.secondaryArchetype.name}**。${ipApplication.secondaryArchetype.summary} 它不是第二套互不相干的人设，而是负责补足主入口的单一性。组合后的信任路径是：${ipApplication.trustPath}`,
+        "",
+        `主内容形式建议为${ipApplication.contentStrategy.mainFormat}；辅助形式是${ipApplication.contentStrategy.supportingFormat} ${ipApplication.contentStrategy.rhythm} 选择这些形式的原因是：${ipApplication.contentStrategy.formatReason}`,
+        "",
+        `公开边界方面：${ipApplication.contentStrategy.exposureBoundary} IP应用只负责说明怎样表达，不反过来定义你是谁。`,
+        "",
+        "## 表达风险：最容易在哪一步损失信任",
+        "",
+        expressionRisks,
+        "",
+        "这些风险并不说明你不适合表达，而是说明专业能力越强，越要主动照顾用户的理解成本、情绪连接与下一步行动。真正的可信感，不只来自判断正确，也来自能够说明适用边界、承认反证并持续修正。",
+        "",
+        "## 内容怎样连接到产品与现实价值",
+        "",
+        `第一阶段更适合验证的产品是${ipApplication.businessPath.firstOffer}。不要从内容突然跳到销售，而要沿着“${ipApplication.businessPath.valueChain}”建立完整信任链。先确认用户是否真的有这个问题，再验证你的方法能否帮助他行动，最后才判断是否值得扩大投入。`,
+        "",
+        `${ipApplication.businessPath.guardrail} 这条边界用于防止把关注量当信任、把营收当利润、把忙碌当成已经积累了长期资产。`,
+        "",
+        "## 现实准备度：哪些已经知道，哪些不能猜",
+        "",
+        `${ipApplication.readiness.note} ${readinessNarrative}`,
+        "",
+        readinessUnknown.length
+          ? `仍需现实确认的维度包括：${readinessUnknown.map((item) => item.name).join("、")}。在用户没有补充信息前，任何智能体都不得自行填入准备度分数。`
+          : "当前七个现实维度已有输入，但仍需用作品、客户反馈、付费、交付成本与用户结果持续复核。",
+        "",
+        "## 30天与90天：把报告变成验证",
+        "",
+        `前30天不追求一次完成定位，只建立最小反馈闭环：${joinChinese(ipApplication.experiment30Days)}。衡量标准不是“感觉很适合”，而是是否产生了真实作品、用户原话、有效咨询和一次判断修正。`,
+        "",
+        `到90天，把已经有效的动作沉淀成系统：${joinChinese(ipApplication.experiment90Days)}。如果现实结果与报告长期不一致，应当调整策略或降低结构判断权重，而不是为了证明报告正确继续加码。`,
+        "",
+      ]
+    : [
+        "## 现实发展路径：把同一套天赋放进正确场景",
+        "",
+        buildDevelopmentPathReport(profile.developmentPath),
+        "",
+        "这里没有从命盘反推职业。发展路径来自用户明确选择；命盘只说明这套心智在该场景中怎样创造价值、怎样使用过度，以及当前阶段应该用什么现实证据校准。",
+        "",
+        "## 30天与90天：验证这条路径，而不是相信标签",
+        "",
+        `前30天只完成三件事：${joinChinese(profile.developmentPath.operatingRules)}。每一步都要留下可观察证据，不能只用“感觉适合”或“命盘支持”作结论。`,
+        "",
+        `到90天，逐项回答：${joinChinese(profile.developmentPath.realityQuestions)}。若现实长期不支持，应调整岗位、经营方式或路径选择，而不是为了证明报告正确继续投入。`,
+        "",
+      ];
+  const careerFitSection = profile.developmentPath.track === "undecided"
+    ? [
+        "## 你更适合怎样工作：先看清，再选择",
+        "",
+        buildCareerFitReport(profile.careerFit),
+        "",
+        "这一步只回答哪种工作方式更顺手，不替你决定职业。若想继续看某条路具体怎样走，再告诉系统你正在做什么或准备尝试什么。",
+        "",
+      ]
+    : [
+        "## 你选择的这条路，走起来是否顺手",
+        "",
+        `把五条路放在一起看，你相对更容易发挥的是${profile.careerFit.verdict.primaryTracks
+          .map((track) => profile.careerFit.ranking.find((item) => item.track === track)?.label)
+          .filter(Boolean)
+          .join("、")}。本次你选择深入的是${profile.developmentPath.label}。两者不必完全一样：前者说明怎样做事更顺手，后者是你现实中正在走或准备尝试的路。`,
+        "",
+        profile.careerFit.verdict.summary,
+        "",
+      ];
+  const isIp = profile.developmentPath.track === "ip";
+  const reportBottleneck = isIp
+    ? profile.mentalModel.primaryBottleneck
+    : profile.developmentPath.pathBottleneck;
+  const reportGrowthLever = isIp
+    ? profile.mentalModel.growthLever
+    : profile.developmentPath.growthLever;
+  const feedbackActors = isIp ? "真实用户、合作方和结果" : "上级、同事、协作方和岗位结果";
   return [
-    "# Wenyu｜IP天赋觉醒报告",
+    isIp ? "# Wenyu｜IP天赋觉醒报告" : "# Wenyu｜天赋与发展路径报告",
     "",
-    "> 先看见自己，再判断阶段，最后才讨论怎样做IP。本报告提供传统命理视角下的可校准假设，不替你作决定。",
+    isIp
+      ? "> 先看见自己，再判断阶段，最后才讨论怎样做IP。本报告提供传统命理视角下的可校准假设，不替你作决定。"
+      : `> 先看见自己，再判断阶段，最后放进用户选择的“${profile.developmentPath.label}”场景。本报告不会默认把事业解释成个人IP。`,
     "",
     "## 一页核心结论",
     "",
     `${profile.talent.coreCombination} 你最值得利用的核心资产是：${profile.talent.primaryAsset}`,
     "",
-    `这套结构的优势，不只是“有某项天赋”，而是${trimChinesePunctuation(profile.mentalModel.primaryAsset)}。真正限制结果的地方则是：${trimChinesePunctuation(profile.mentalModel.primaryBottleneck)}。因而成熟方向不是继续强化已经很强的部分，而是使用“${trimChinesePunctuation(profile.mentalModel.growthLever)}”把内部能力转成外部成果。`,
+    `这套结构的优势，不只是“有某项天赋”，而是${trimChinesePunctuation(profile.mentalModel.primaryAsset)}。真正限制结果的地方则是：${trimChinesePunctuation(reportBottleneck)}。因而成熟方向不是继续强化已经很强的部分，而是使用“${trimChinesePunctuation(reportGrowthLever)}”把内部能力转成外部成果。`,
     "",
     `当前处于${profile.timing.daYun.ganZhi}大运、${profile.timing.referenceYear}${profile.timing.flowYear.ganZhi}流年。五类阶段并行比较后，主阶段是${profile.timing.phase}，辅阶段是${profile.timing.secondaryPhase}。当下最重要的任务是：${profile.timing.mainTask}`,
     "",
-    `如果把这些特征用于个人IP，更自然的主入口是${profile.ipApplication.primaryArchetype.name}，辅入口是${profile.ipApplication.secondaryArchetype.name}。这不是给你固定人设，而是说明别人最容易先通过什么方式理解并信任你。`,
+    ipApplication
+      ? `如果把这些特征用于个人IP，更自然的主入口是${ipApplication.primaryArchetype.name}，辅入口是${ipApplication.secondaryArchetype.name}。这不是给你固定人设，而是说明别人最容易先通过什么方式理解并信任你。`
+      : `本次现实场景由用户选择为“${profile.developmentPath.label}”。评估重点是${profile.developmentPath.positioning}，不会套用其他路径的评价标准。`,
     "",
     "## 核心驱动力：你为什么会这样做决定",
     "",
@@ -446,9 +547,9 @@ function buildReport(profile: AwakeningProfile) {
     "",
     "## 心智模型：从触发到行动的循环",
     "",
-    `${profile.mentalModel.coreConfiguration} 主要优势是：${profile.mentalModel.primaryAsset} 当前最值得留意的瓶颈是：${profile.mentalModel.primaryBottleneck} 成熟后的关键杠杆是：${profile.mentalModel.growthLever}`,
+    `${profile.mentalModel.coreConfiguration} 主要优势是：${profile.mentalModel.primaryAsset} 当前最值得留意的瓶颈是：${reportBottleneck} 成熟后的关键杠杆是：${reportGrowthLever}`,
     "",
-    "这个模型在现实中往往不是一个孤立性格，而是一条连续循环：先形成判断，再决定投入和责任边界，之后才进入表达、合作与价值交换。如果前半段很强、后半段缺少反馈，容易出现“内部已经想清楚，外部仍没有形成稳定结果”；成熟并不是放弃判断，而是让判断接受真实用户、合作方和结果的检验。",
+    `这个模型在现实中往往不是一个孤立性格，而是一条连续循环：先形成判断，再决定投入和责任边界，之后才进入表达、合作与价值交换。如果前半段很强、后半段缺少反馈，容易出现“内部已经想清楚，外部仍没有形成稳定结果”；成熟并不是放弃判断，而是让判断接受${feedbackActors}的检验。`,
     "",
     decisionProtocols,
     "",
@@ -466,42 +567,8 @@ function buildReport(profile: AwakeningProfile) {
     "",
     `判断依据：${joinChinese(profile.timing.evidence)}。`,
     "",
-    "## 个人IP应用：别人为什么会相信你",
-    "",
-    `更自然的主入口是**${profile.ipApplication.primaryArchetype.name}**。${profile.ipApplication.primaryArchetype.summary} 它通过“${profile.ipApplication.primaryArchetype.trustMechanism}”建立信任，适合承载${profile.ipApplication.primaryArchetype.suitableContent.join("、")}。如果过度使用，风险是：${profile.ipApplication.primaryArchetype.overuseRisk}`,
-    "",
-    `辅助入口是**${profile.ipApplication.secondaryArchetype.name}**。${profile.ipApplication.secondaryArchetype.summary} 它不是第二套互不相干的人设，而是负责补足主入口的单一性。组合后的信任路径是：${profile.ipApplication.trustPath}`,
-    "",
-    `主内容形式建议为${profile.ipApplication.contentStrategy.mainFormat}；辅助形式是${profile.ipApplication.contentStrategy.supportingFormat} ${profile.ipApplication.contentStrategy.rhythm} 选择这些形式的原因是：${profile.ipApplication.contentStrategy.formatReason}`,
-    "",
-    `公开边界方面：${profile.ipApplication.contentStrategy.exposureBoundary} IP应用只负责说明怎样表达，不反过来定义你是谁。`,
-    "",
-    "## 表达风险：最容易在哪一步损失信任",
-    "",
-    expressionRisks,
-    "",
-    "这些风险并不说明你不适合表达，而是说明专业能力越强，越要主动照顾用户的理解成本、情绪连接与下一步行动。真正的可信感，不只来自判断正确，也来自能够说明适用边界、承认反证并持续修正。",
-    "",
-    "## 内容怎样连接到产品与现实价值",
-    "",
-    `第一阶段更适合验证的产品是${profile.ipApplication.businessPath.firstOffer}。不要从内容突然跳到销售，而要沿着“${profile.ipApplication.businessPath.valueChain}”建立完整信任链。先确认用户是否真的有这个问题，再验证你的方法能否帮助他行动，最后才判断是否值得扩大投入。`,
-    "",
-    `${profile.ipApplication.businessPath.guardrail} 这条边界用于防止把关注量当信任、把营收当利润、把忙碌当成已经积累了长期资产。`,
-    "",
-    "## 现实准备度：哪些已经知道，哪些不能猜",
-    "",
-    `${profile.ipApplication.readiness.note} ${readinessNarrative}`,
-    "",
-    readinessUnknown.length
-      ? `仍需现实确认的维度包括：${readinessUnknown.map((item) => item.name).join("、")}。在用户没有补充信息前，任何智能体都不得自行填入准备度分数。`
-      : "当前七个现实维度已有输入，但仍需用作品、客户反馈、付费、交付成本与用户结果持续复核。",
-    "",
-    "## 30天与90天：把报告变成验证",
-    "",
-    `前30天不追求一次完成定位，只建立最小反馈闭环：${joinChinese(profile.ipApplication.experiment30Days)}。衡量标准不是“感觉很适合”，而是是否产生了真实作品、用户原话、有效咨询和一次判断修正。`,
-    "",
-    `到90天，把已经有效的动作沉淀成系统：${joinChinese(profile.ipApplication.experiment90Days)}。如果现实结果与报告长期不一致，应当调整策略或降低结构判断权重，而不是为了证明报告正确继续加码。`,
-    "",
+    ...careerFitSection,
+    ...applicationSections,
     "## 推翻条件与使用边界",
     "",
     `以下情况出现时，应降低当前阶段判断的权重：${joinChinese(profile.timing.falsifiers)}。`,
@@ -522,14 +589,32 @@ export function buildAwakeningProfileBundle(
   referenceYear: number,
   reality: IpRealityInput = {},
   subjectId = "anonymous-subject",
+  developmentTrack: DevelopmentTrack = "undecided",
 ): AwakeningProfileBundle {
   const model = selectMentalStage(analysis.mentalModel, referenceYear);
   const talent = buildTalentProfile(model);
-  const timing = timingState(analysis, model, referenceYear);
-  const ip = buildIpProfile(model, reality);
+  const careerFit = buildCareerFitAssessment(model);
+  const developmentPath = buildDevelopmentPathProfile(model, developmentTrack);
+  const baseTiming = timingState(analysis, model, referenceYear);
+  const pathStage = developmentPath.currentStage;
+  const timing: TimingDecisionState = pathStage && developmentTrack !== "undecided"
+    ? {
+        ...baseTiming,
+        mainTask: pathStage.developmentalTask,
+        opportunity: pathStage.opportunity,
+        risk: pathStage.risk,
+        increase: [...new Set([...pathStage.actions, ...developmentPath.operatingRules])].slice(0, 5),
+        evidence: baseTiming.evidence.map((item) =>
+          item.startsWith("本步大运的发展任务：")
+            ? `本路径对当前阶段的翻译：${pathStage.developmentalTask}`
+            : item,
+        ),
+      }
+    : baseTiming;
+  const ip = developmentTrack === "ip" ? buildIpProfile(model, reality) : null;
   const profile: AwakeningProfile = {
-    schemaVersion: "1.2.0",
-    principle: "先天赋与心智、再阶段与决策、最后才是个人IP应用；现实反馈优先于结构假设。",
+    schemaVersion: "1.4.0",
+    principle: "先天赋与心智、再阶段与决策、最后进入用户明确选择的发展路径；现实反馈优先于结构假设。",
     talent,
     mentalModel: {
       coreDrives: model.coreDrives,
@@ -541,23 +626,27 @@ export function buildAwakeningProfileBundle(
       calibration: model.calibration,
     },
     timing,
-    ipApplication: {
-      primaryArchetype: ip.primaryArchetype,
-      secondaryArchetype: ip.secondaryArchetype,
-      trustPath: ip.trustPath,
-      contentStrategy: ip.contentStrategy,
-      businessPath: ip.businessPath,
-      expressionRisks: ip.expressionRisks,
-      readiness: ip.readiness,
-      experiment30Days: ip.experiment30Days,
-      experiment90Days: ip.experiment90Days,
-      followUpModules: ip.followUpModules,
-      boundary: ip.boundary,
-    },
+    careerFit,
+    developmentPath,
+    ipApplication: ip
+      ? {
+          primaryArchetype: ip.primaryArchetype,
+          secondaryArchetype: ip.secondaryArchetype,
+          trustPath: ip.trustPath,
+          contentStrategy: ip.contentStrategy,
+          businessPath: ip.businessPath,
+          expressionRisks: ip.expressionRisks,
+          readiness: ip.readiness,
+          experiment30Days: ip.experiment30Days,
+          experiment90Days: ip.experiment90Days,
+          followUpModules: ip.followUpModules,
+          boundary: ip.boundary,
+        }
+      : null,
     boundary: "该报告用于传统文化视角下的自我观察与决策辅助，不是科学人格测评、心理诊断、医疗建议、投资建议或结果保证。重大决定必须结合现实资源、专业意见、可逆性和风险承受能力。",
   };
   return {
-    schemaVersion: "1.2.0",
+    schemaVersion: "1.4.0",
     generatedFor: subjectId,
     reportContract: {
       level: "full",
@@ -568,8 +657,9 @@ export function buildAwakeningProfileBundle(
         "七维天赋",
         "心智模型",
         "当前阶段",
-        "个人IP应用",
-        "现实准备度",
+        "适合怎样工作",
+        developmentTrack === "ip" ? "个人IP应用" : "现实发展路径",
+        developmentTrack === "ip" ? "现实准备度" : "现实证据",
         "30天与90天",
         "边界与下一步",
       ],
@@ -580,17 +670,18 @@ export function buildAwakeningProfileBundle(
       containsLocation: false,
       containsIdentity: false,
       containsRawFreeText: false,
-      intendedUse: "供用户本人及经授权的智能体进行自我观察、阶段判断、决策复盘与个人IP应用。",
+      intendedUse: "供用户本人及经授权的智能体进行自我观察、阶段判断、决策复盘与所选发展路径评估。",
     },
     profile,
     fullReport: buildReport(profile),
     agentBrief: [
-      "# IP天赋觉醒智能体简报",
+      developmentTrack === "ip" ? "# IP天赋觉醒智能体简报" : "# 天赋与发展路径智能体简报",
       `主阶段：${timing.phase}；辅阶段：${timing.secondaryPhase}；过渡状态：${timing.transition.active ? "是" : "否"}；大运：${timing.daYun.ganZhi}；参考年：${referenceYear}。`,
       `核心资产：${profile.mentalModel.primaryAsset}`,
-      `主要瓶颈：${profile.mentalModel.primaryBottleneck}`,
+      `主要瓶颈：${developmentTrack === "ip" ? profile.mentalModel.primaryBottleneck : developmentPath.pathBottleneck}`,
       `决策方式：${timing.decisionMode}`,
-      `IP主入口：${ip.primaryArchetype.name}；辅助入口：${ip.secondaryArchetype.name}。`,
+      `用户选择的发展路径：${developmentPath.label}。`,
+      ...(ip ? [`IP主入口：${ip.primaryArchetype.name}；辅助入口：${ip.secondaryArchetype.name}。`] : []),
       "只把这些内容作为可校准假设，不读取或保存出生资料。",
     ].join("\n"),
     actionPlan: {

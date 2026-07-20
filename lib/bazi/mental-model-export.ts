@@ -151,6 +151,7 @@ function lifeDomainSection(item: LifeDomainGuide) {
 
 export function buildMentalReport(model: MentalModel) {
   const stage = model.currentStage;
+  const operatingSystem = model.selfOperatingSystem;
   const driveNarrative = model.coreDrives.slice(0, 3).map((drive) =>
     `${drive.name}的内部强度为${drive.score}，表现为${stripEnd(drive.expression)}；使用过度时，${stripEnd(drive.costWhenOverused)}。`,
   ).join(" ");
@@ -186,6 +187,18 @@ export function buildMentalReport(model: MentalModel) {
     "",
     `真正可能卡住上限的是，${model.structuralSynthesis.primaryBottleneck} 因此最有效的成长杠杆不是继续堆积知识，而是${model.structuralSynthesis.growthLever}`,
     "",
+    "## 你的个人操作系统",
+    "",
+    `${operatingSystem.identityStatement} 这不是一个固定标签，而是一套可观察、可校准的工作假设。`,
+    "",
+    `你的默认行为回路通常沿着“${operatingSystem.defaultLoop.join(" → ")}”展开。真正需要留意的不是优势本身，而是优势使用过度以后，是否开始出现下面这些信号。`,
+    "",
+    ...operatingSystem.triggerProtocols.flatMap((item) => [
+      `### ${item.title}：看到信号就换动作`,
+      "",
+      `当${stripEnd(item.trigger)}时，你可能自动进入“${stripEnd(item.automaticReaction)}”的状态。可观察信号是${sentence(item.observableSignals)}一旦出现，不必否定自己，直接换成这个动作：${item.replacementAction}复盘只检查一件事：${item.reviewMetric}`,
+      "",
+    ]),
     "## 为什么会形成这种性格",
     "",
     `命盘给出的结构证据是：${evidenceSentence(model.structuralSynthesis.evidenceChain)}这些依据共同指向一个结论——内部承载、判断和自我要求较强，但能量从内部认知走向外部表达、交易与协作时存在瓶颈。`,
@@ -246,7 +259,8 @@ export function buildMentalReport(model: MentalModel) {
 }
 
 export function buildAgentBrief(model: MentalModel) {
-  const topDimensions = [...model.dimensions].sort((a, b) => b.confidence - a.confidence).slice(0, 4);
+  const operatingSystem = model.selfOperatingSystem;
+  const primaryProtocols = operatingSystem.triggerProtocols.slice(0, 4);
   return [
     "# 智能体协作简报",
     "",
@@ -254,11 +268,11 @@ export function buildAgentBrief(model: MentalModel) {
     "",
     "## 核心驱动力",
     "",
-    bullets(model.coreDrives.slice(0, 3).map((drive) => `${drive.name}：${drive.expression}`)),
+    bullets(operatingSystem.coreAssets.map((asset) => `${asset.title}：${asset.value}`)),
     "",
-    "## 高置信工作假设",
+    "## 主要工作假设",
     "",
-    bullets(topDimensions.map((item) => `${item.title}：优势是${item.talent}；压力风险是${item.shadow}`)),
+    bullets(primaryProtocols.map((item) => `${item.title}：触发于${item.trigger}；自动反应是${item.automaticReaction}`)),
     "",
     "## 核心行为回路",
     "",
@@ -270,7 +284,7 @@ export function buildAgentBrief(model: MentalModel) {
     "",
     "## 与用户协作时",
     "",
-    bullets(topDimensions.flatMap((item) => item.matureActions.slice(0, 1))),
+    bullets(primaryProtocols.map((item) => item.replacementAction)),
     "",
     "## 当前阶段",
     "",
@@ -280,7 +294,7 @@ export function buildAgentBrief(model: MentalModel) {
     "",
     "## 决策提醒",
     "",
-    bullets(model.decisionProtocol.map((item) => item.replacementAction)),
+    bullets(operatingSystem.decisionRules.map((item) => item.replacementAction)),
     "",
     `校准状态：${model.calibration.status}。${model.calibration.guidance}`,
     "",
@@ -288,17 +302,17 @@ export function buildAgentBrief(model: MentalModel) {
 }
 
 export function buildWorkboardActionPlan(model: MentalModel) {
-  const topDimensions = [...model.dimensions].sort((a, b) => b.confidence - a.confidence).slice(0, 3);
+  const primaryProtocols = model.selfOperatingSystem.triggerProtocols.slice(0, 3);
   const stageActions = model.currentStage?.actions ?? [];
   const tasks: WorkboardAction[] = [
-    ...topDimensions.map((item, index) => ({
-      id: `mind-${item.id}-${index + 1}`,
+    ...primaryProtocols.map((item, index) => ({
+      id: `mind-${item.sourceDimensionId}-${index + 1}`,
       title: `训练：${item.title}`,
       trigger: item.trigger,
-      action: item.matureActions[0],
-      metric: `本周记录一次“${item.observableSignals[0]}”是否出现，以及是否执行替代动作。`,
+      action: item.replacementAction,
+      metric: item.reviewMetric,
       cadence: "weekly" as const,
-      sourceDimensionId: item.id,
+      sourceDimensionId: item.sourceDimensionId,
     })),
     ...stageActions.map((action, index) => ({
       id: `stage-action-${index + 1}`,
@@ -321,7 +335,7 @@ export function buildWorkboardActionPlan(model: MentalModel) {
     currentGoal: model.currentStage?.developmentalTask ?? "完成行为校准并选择当前最重要的成长任务。",
     currentStage: model.currentStage,
     tasks,
-    riskSignals: [...new Set(topDimensions.flatMap((item) => item.observableSignals))],
+    riskSignals: [...new Set(primaryProtocols.flatMap((item) => item.observableSignals))],
     reviewQuestions: [
       "本周期哪项证据修正了原先判断？",
       "哪次自动反应被成功替换成了成熟动作？",
